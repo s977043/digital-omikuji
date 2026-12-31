@@ -9,6 +9,8 @@ for (const [locale, copy] of [
   test.describe(`share copy ${locale}`, () => {
     test.use({ locale });
     test("shares the displayed fortune without a fixed year or profession", async ({ page }) => {
+      const pageErrors: string[] = [];
+      page.on("pageerror", (error) => pageErrors.push(error.message));
       // Capture the browser API boundary only; never open a real share target.
       await page.addInitScript(() => {
         Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
@@ -46,6 +48,7 @@ for (const [locale, copy] of [
       expect(messages).toHaveLength(1);
       expect(shared!.text).toContain(messages[0]);
       expect(shared!.text).toContain("utm_campaign=omikuji");
+      expect(pageErrors).toEqual([]);
     });
   });
 }

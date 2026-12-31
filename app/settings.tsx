@@ -1,7 +1,7 @@
 import React, { useCallback } from "react";
 import { ScrollView, Switch, Text, View } from "react-native";
 import { router } from "expo-router";
-import { useTranslation } from "react-i18next";
+import { useHydratedTranslation } from "../hooks/useHydratedTranslation";
 import { useAppSettings } from "../hooks/useAppSettings";
 import { navigateBackOrReplace } from "../utils/navigation";
 import { getStringToken } from "../design-system";
@@ -12,7 +12,7 @@ import { SurfaceCard } from "../components/design-system/SurfaceCard";
 import { Button } from "../components/design-system/Button";
 
 export default function SettingsScreen() {
-  const { t } = useTranslation();
+  const { t } = useHydratedTranslation();
   const { settings, update, hydrated } = useAppSettings();
 
   const handleBack = useCallback(() => {

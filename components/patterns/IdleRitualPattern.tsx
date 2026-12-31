@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useHydratedTranslation } from "../../hooks/useHydratedTranslation";
 import { WebShake } from "./WebShake";
 import { ThemePicker } from "./ThemePicker";
 import { ThemeSelection } from "../../domain/fortuneThemes";
@@ -31,7 +31,7 @@ export function IdleRitualPattern({
   themeSelection,
   onThemeChange,
 }: IdleRitualPatternProps) {
-  const { t } = useTranslation();
+  const { t } = useHydratedTranslation();
   const drawInstruction = t(
     Platform.OS !== "web" && shakeEnabled ? "home.shakeInstruction" : "home.tapInstruction"
   );
