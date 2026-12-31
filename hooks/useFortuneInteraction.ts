@@ -3,6 +3,7 @@ import { Platform, ToastAndroid } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useTranslation } from "react-i18next";
 import { triggerHaptic } from "../utils/haptics";
+import { WEB_KEEP_DURATION } from "../constants/ritualTiming";
 
 export const FORTUNE_ANIMATION_TIMING = {
   tie: 1200,
@@ -98,7 +99,10 @@ export function useFortuneInteraction({
       ToastAndroid.show(t("fortune.toastKeep"), ToastAndroid.SHORT);
     }
 
-    keepTimerRef.current = setTimeout(onReset, FORTUNE_ANIMATION_TIMING.keep);
+    keepTimerRef.current = setTimeout(
+      onReset,
+      Platform.OS === "web" && !reducedMotion ? WEB_KEEP_DURATION : FORTUNE_ANIMATION_TIMING.keep
+    );
   }, [onReset, reducedMotion, t]);
 
   return {

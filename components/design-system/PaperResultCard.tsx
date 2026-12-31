@@ -8,6 +8,7 @@ import { Button } from "./Button";
 import { MotionView } from "./MotionView";
 import { SurfaceCard } from "./SurfaceCard";
 import { TiedCompleteView } from "./TiedCompleteView";
+import { WebKeepStage } from "./WebKeepStage";
 import { getComponentTokens, getStringToken } from "../../design-system";
 import { getFortuneLevelColor } from "../../design-system/fortuneTokens";
 import { COMPACT_HEIGHT_BREAKPOINT } from "../../constants/layout";
@@ -76,6 +77,9 @@ export function PaperResultCard({
       backgroundColor: getStringToken("semantic.surface.document.panel"),
     });
 
+  if (Platform.OS === "web" && exitAnimation === "keep")
+    return <WebKeepStage reducedMotion={reducedMotion} />;
+
   if (showTiedComplete) {
     return <TiedCompleteView reducedMotion={reducedMotion} onClose={onReset} />;
   }
@@ -100,7 +104,10 @@ export function PaperResultCard({
           scale: exitAnimation ? 0.92 : 1,
           rotateZ: exitAnimation === "tie" ? "12deg" : exitAnimation === "keep" ? "-8deg" : "0deg",
         }}
-        transition={{ type: "timing", duration: reducedMotion ? 220 : 500 }}
+        transition={{
+          type: "timing",
+          duration: reducedMotion ? 220 : Platform.OS === "web" && !exitAnimation ? 850 : 500,
+        }}
         style={{
           width: "100%",
           maxWidth: 520,
@@ -118,6 +125,15 @@ export function PaperResultCard({
             variant="paperCard"
             style={{
               overflow: "hidden",
+              ...(Platform.OS === "web"
+                ? {
+                    backgroundColor: "#f8efdb",
+                    backgroundImage:
+                      "repeating-linear-gradient(0deg, transparent 0px 3px, rgba(92,62,34,.025) 3px 4px), linear-gradient(103deg,#f5ebd4,#fff9e9 45%,#f0e2c7 100%)",
+                    borderColor: "#bca27a",
+                    borderRadius: 5,
+                  }
+                : {}),
               paddingTop: 0,
               paddingHorizontal: 0,
               paddingBottom: 0,
@@ -127,11 +143,11 @@ export function PaperResultCard({
           >
             <View
               style={{
-                backgroundColor: resultTokens.trimColor,
+                backgroundColor: Platform.OS === "web" ? "#96392d" : resultTokens.trimColor,
                 paddingVertical: isCompactHeight ? 10 : 14,
                 paddingHorizontal: 20,
-                borderTopLeftRadius: 12,
-                borderTopRightRadius: 12,
+                borderTopLeftRadius: Platform.OS === "web" ? 4 : 12,
+                borderTopRightRadius: Platform.OS === "web" ? 4 : 12,
               }}
             >
               <Text
@@ -143,7 +159,7 @@ export function PaperResultCard({
                   fontFamily: getStringToken("primitive.typography.family.ritual"),
                 }}
               >
-                初福 2027　新春デジタルおみくじ
+                初福 2027　御神籤
               </Text>
             </View>
 
@@ -206,11 +222,31 @@ export function PaperResultCard({
                         width: 72,
                         color: resultTokens.titleColor,
                         fontWeight: "700",
+                        ...(Platform.OS === "web"
+                          ? {
+                              fontFamily: getStringToken("primitive.typography.family.ritual"),
+                              fontSize: 15,
+                              color: "#512a20",
+                            }
+                          : {}),
                       }}
                     >
                       {entry.label}
                     </Text>
-                    <Text style={{ flex: 1, color: resultTokens.bodyColor, lineHeight: 23 }}>
+                    <Text
+                      style={{
+                        flex: 1,
+                        color: resultTokens.bodyColor,
+                        lineHeight: 23,
+                        ...(Platform.OS === "web"
+                          ? {
+                              fontFamily: getStringToken("primitive.typography.family.ritualBody"),
+                              fontSize: 15,
+                              color: "#392a21",
+                            }
+                          : {}),
+                      }}
+                    >
                       {entry.value}
                     </Text>
                   </View>

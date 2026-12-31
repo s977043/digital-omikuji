@@ -1,7 +1,16 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { WEB_REVEAL_TIMING } from "../../constants/ritualTiming";
 
 export function RevealStickStage({ reducedMotion = false }: { reducedMotion?: boolean }) {
   const [revealed, setRevealed] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const { pause, rise, hold, unfold } = WEB_REVEAL_TIMING;
+  const openingAt = pause + rise + hold;
+  useEffect(() => {
+    if (reducedMotion) return;
+    const timeout = setTimeout(() => setOpening(true), openingAt);
+    return () => clearTimeout(timeout);
+  }, [reducedMotion, openingAt]);
   return (
     <div
       style={{
@@ -12,18 +21,26 @@ export function RevealStickStage({ reducedMotion = false }: { reducedMotion?: bo
         alignContent: "center",
         gap: 8,
         padding: "12px",
-        background: "radial-gradient(ellipse at center,#733823e8,#1f0e20f5)",
+        background: "radial-gradient(ellipse at 45% 35%,#74523c,#35261d 62%,#201c18)",
       }}
     >
       <style>{`
  @media (prefers-reduced-motion:no-preference){
- .hatsu-rise {animation:hatsuRise 2050ms 250ms cubic-bezier(.38,.04,.22,1) both}
- .hatsu-glow {animation:hatsuGlow 900ms 1650ms ease-out both}
+ .hatsu-rise {animation:hatsuRise ${rise}ms ${pause}ms cubic-bezier(.38,.04,.22,1) both}
+ .hatsu-glow {animation:hatsuGlow 1300ms ${pause + rise - 300}ms ease-out both}
+ .hatsu-vessel {animation:restVessel 700ms ${openingAt}ms ease-in-out both}
+ .hatsu-fold {animation:openPaper ${unfold}ms ${openingAt}ms cubic-bezier(.2,.65,.25,1) both}
  }
  @keyframes hatsuRise {from{transform:translateY(182px)}to{transform:translateY(0)}}
- @keyframes hatsuGlow {from{opacity:0}to{opacity:1}}
+ @keyframes hatsuGlow {from{opacity:0}to{opacity:.44}}
+ @keyframes restVessel {from{opacity:1}to{opacity:0;transform:translateY(14px)}}
+ @keyframes openPaper {0%{opacity:0;transform:translateY(-26px) scaleX(.16) scaleY(.65) rotate(-2deg)}15%{opacity:1}68%{opacity:1;transform:translateY(0) scaleX(.94) scaleY(1) rotate(1deg)}100%{opacity:1;transform:none}}
+ .hatsu-fold{position:absolute;top:50%;left:50%;translate:-50% -50%;width:min(75%,286px);height:55%;max-height:360px;min-height:150px;opacity:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(94,57,29,.025) 3px 4px),linear-gradient(97deg,#e5d6b8,#fff6df 33%,#e5d5b4 50%,#fff8e7 52%,#eddfc5);border:1px solid #c9ad7e;box-shadow:0 18px 25px #120c0a78;display:grid;place-items:center;color:#6f2a20;font-family:ShipporiMincho_700Bold,serif;text-align:center;letter-spacing:.18em}
+ .hatsu-fold::after{content:"";position:absolute;inset:9px;border:1px solid #a66d53;pointer-events:none}
+ @media(prefers-reduced-motion:reduce){.hatsu-fold{display:none}}
  `}</style>
       <svg
+        className={reducedMotion ? "" : "hatsu-vessel"}
         role="img"
         aria-label="筒からおみくじが出てきます"
         viewBox="0 0 360 490"
@@ -31,10 +48,10 @@ export function RevealStickStage({ reducedMotion = false }: { reducedMotion?: bo
       >
         <defs>
           <linearGradient id="lacquer">
-            <stop stopColor="#660f15" />
-            <stop offset=".24" stopColor="#df4223" />
-            <stop offset=".64" stopColor="#ad1917" />
-            <stop offset="1" stopColor="#5b0911" />
+            <stop stopColor="#49221b" />
+            <stop offset=".24" stopColor="#a35435" />
+            <stop offset=".64" stopColor="#793820" />
+            <stop offset="1" stopColor="#412419" />
           </linearGradient>
           <linearGradient id="gilt">
             <stop stopColor="#af6529" />
@@ -43,20 +60,20 @@ export function RevealStickStage({ reducedMotion = false }: { reducedMotion?: bo
             <stop offset="1" stopColor="#975021" />
           </linearGradient>
           <radialGradient id="dawn">
-            <stop stopColor="#ffdf84" stopOpacity=".91" />
-            <stop offset="1" stopColor="#fda842" stopOpacity="0" />
+            <stop stopColor="#f2d7aa" stopOpacity=".44" />
+            <stop offset="1" stopColor="#f0c999" stopOpacity="0" />
           </radialGradient>
         </defs>
         <g className={reducedMotion ? "" : "hatsu-glow"}>
           <circle cx="180" cy="143" r="138" fill="url(#dawn)" />
-          <circle cx="180" cy="143" r="102" fill="none" stroke="#ffe49b" strokeOpacity=".46" />
+          <circle cx="180" cy="143" r="102" fill="none" stroke="#ffe49b" strokeOpacity=".16" />
           {Array.from({ length: 24 }, (_, i) => (
             <path
               key={i}
               transform={`rotate(${15 * i} 180 143)`}
               d={i % 2 ? "M180 46v11" : "M180 36v25"}
               stroke="#ffe395"
-              opacity=".65"
+              opacity=".12"
             />
           ))}
         </g>
@@ -115,6 +132,11 @@ export function RevealStickStage({ reducedMotion = false }: { reducedMotion?: bo
           福
         </text>
       </svg>
+      {!reducedMotion && (
+        <div className="hatsu-fold" aria-hidden="true">
+          <span style={{ fontSize: 26 }}>御　神　籤</span>
+        </div>
+      )}
       <div
         role="status"
         aria-live="polite"
@@ -126,7 +148,11 @@ export function RevealStickStage({ reducedMotion = false }: { reducedMotion?: bo
           minHeight: 28,
         }}
       >
-        {revealed || reducedMotion ? "今年の一枚が出ました" : "おみくじが出てきます"}
+        {opening
+          ? "和紙を開いています"
+          : revealed || reducedMotion
+            ? "今年の一枚が出ました"
+            : "おみくじが出てきます"}
       </div>
     </div>
   );
