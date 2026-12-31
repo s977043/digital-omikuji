@@ -12,6 +12,7 @@ test("未年の初福：交代すると結果が消え、今日の一枚と履�
   await expect(page.getByText(/初福 2027.*未年/)).toBeVisible();
   await button("おみくじを引く").click();
   await expect(page.getByText("おみくじを引いています")).toBeVisible();
+  await button("おみくじを開く").click({ timeout: 15000 });
   await expect(button("持ち帰る")).toBeVisible({ timeout: 16000 });
   await button("持ち帰る").click();
   await expect(page.getByText("今日の一枚を持ち帰ります", { exact: false })).toBeVisible();
@@ -30,6 +31,7 @@ test("未年の初福：交代すると結果が消え、今日の一枚と履�
   ).toBe(true);
   await expect(button("履歴を見る")).toHaveCount(0);
   await button("おみくじを引く").click();
+  await button("おみくじを開く").click({ timeout: 15000 });
   await expect(button("次の人へ")).toBeVisible({ timeout: 16000 });
   await button("次の人へ").click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -69,6 +71,7 @@ test("動きの許可は操作後のみ、単発の衝撃では引かず、2回�
   await expect(page.getByRole("button", { name: /あと1回/ })).toBeVisible();
   await page.waitForTimeout(180);
   await shake();
+  await page.getByRole("button", { name: "おみくじを開く", exact: true }).click({ timeout: 15000 });
   await expect(page.getByRole("button", { name: "次の人へ" })).toBeVisible({ timeout: 16000 });
 });
 
@@ -82,8 +85,14 @@ test("結んだ後に閉じても今日の結果を確認できる", async ({ pa
     await Promise.all(el.getAnimations().map((a) => a.finished));
   });
   await expect(page.getByRole("status").filter({ hasText: "今年の一枚が出ました" })).toBeVisible();
-  await page.waitForTimeout(700);
+  const open = page.getByRole("button", { name: "おみくじを開く", exact: true });
+  await expect(open).toBeVisible();
+  await page.waitForTimeout(7000);
+  await expect(open).toBeVisible();
   await expect(stick).toBeVisible();
+  await expect(page.getByRole("button", { name: "持ち帰る", exact: true })).toHaveCount(0);
+  await expect(page.getByText("和紙を開いています")).toHaveCount(0);
+  await open.click();
   await expect(page.getByText("和紙を開いています")).toBeVisible();
   const choice = page.getByRole("button", { name: /^(結ぶ|持ち帰る)$/ });
   await expect(choice).toHaveCount(2);
@@ -120,4 +129,17 @@ test("結んだ後に閉じても今日の結果を確認できる", async ({ pa
   await expect(page.getByRole("heading", { name: "おみくじを結びました" })).toBeVisible();
   await tap("閉じる");
   await expect(page.getByRole("button", { name: "結果をもう一度見る" })).toBeVisible();
+});
+
+test("動きを減らす設定でも開封の操作が必要", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "おみくじを引く", exact: true }).click();
+  const open = page.getByRole("button", { name: "おみくじを開く", exact: true });
+  await expect(open).toBeVisible({ timeout: 10000 });
+  await page.waitForTimeout(1200);
+  await expect(open).toBeVisible();
+  await expect(page.getByRole("button", { name: "持ち帰る", exact: true })).toHaveCount(0);
+  await open.press("Enter");
+  await expect(page.getByRole("button", { name: "持ち帰る", exact: true })).toBeVisible();
 });

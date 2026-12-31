@@ -44,14 +44,15 @@ export default function OmikujiApp() {
   const reducedMotion = osReducedMotion || appSettings.forceReducedMotion;
   const { isMuted, toggleMute, playSound } = useSoundEffects();
 
-  const { appState, handleShakeStart, handleResultView, handleReset } = useAppStateMachine({
-    reducedMotion,
-    drawFortune: guest ? drawTemporary : daily.drawFortune,
-    resetFortune: guest ? clearTemporary : daily.resetFortune,
-    playSound,
-    hasDrawnToday,
-    hasFortune: fortune !== null,
-  });
+  const { appState, handleShakeStart, handleResultView, handleReset, handleOpen } =
+    useAppStateMachine({
+      reducedMotion,
+      drawFortune: guest ? drawTemporary : daily.drawFortune,
+      resetFortune: guest ? clearTemporary : daily.resetFortune,
+      playSound,
+      hasDrawnToday,
+      hasFortune: fortune !== null,
+    });
 
   const appVariant =
     Constants.expoConfig?.extra?.appVariant ?? (__DEV__ ? "development" : "production");
@@ -136,16 +137,26 @@ export default function OmikujiApp() {
         appState === "DRAWING"
           ? "運命を紐解いています"
           : appState === "REVEALING"
-            ? "おみくじを開いています"
-            : appState === "RESULT" && fortune
-              ? "おみくじ結果"
-              : undefined
+            ? "おみくじが出てきます"
+            : appState === "AWAITING_OPEN"
+              ? "おみくじを開く"
+              : appState === "OPENING"
+                ? "おみくじを開いています"
+                : appState === "RESULT" && fortune
+                  ? "おみくじ結果"
+                  : undefined
       }
       overlay={
         appState === "DRAWING" ? (
           <RitualProgressOverlay reducedMotion={reducedMotion} />
-        ) : appState === "REVEALING" ? (
-          <RevealStickStage reducedMotion={reducedMotion} />
+        ) : appState === "REVEALING" || appState === "AWAITING_OPEN" || appState === "OPENING" ? (
+          <RevealStickStage
+            reducedMotion={reducedMotion}
+            phase={
+              appState === "OPENING" ? "opening" : appState === "AWAITING_OPEN" ? "ready" : "rising"
+            }
+            onOpen={handleOpen}
+          />
         ) : appState === "RESULT" && fortune ? (
           <ResultPattern
             guest={guest}

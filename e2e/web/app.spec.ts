@@ -26,6 +26,9 @@ test.describe("Digital Omikuji Web", () => {
     await drawButton.click();
 
     await expect(page.getByText("念を込めて...")).toBeVisible({ timeout: 10000 });
+    await page
+      .getByRole("button", { name: "おみくじを開く", exact: true })
+      .click({ timeout: 15000 });
 
     await expect(page.getByText(/大吉|中吉|小吉|末吉|凶|吉/).first()).toBeVisible({
       timeout: 15000,
@@ -39,7 +42,10 @@ test.describe("Digital Omikuji Web", () => {
     await expect(drawButton).toBeVisible({ timeout: 15000 });
     await drawButton.click();
 
-    // Wait for the result overlay (the only one with user-actionable focusables)
+    await page
+      .getByRole("button", { name: "おみくじを開く", exact: true })
+      .click({ timeout: 15000 });
+    // Wait for the result overlay
     await expect(page.getByText(/大吉|中吉|小吉|末吉|凶|吉/).first()).toBeVisible({
       timeout: 20000,
     });
