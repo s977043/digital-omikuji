@@ -80,10 +80,24 @@ test("結んだ後に閉じても今日の結果を確認できる", async ({ pa
   });
   await page.waitForTimeout(700);
   await expect(stick).toBeVisible();
-  const metrics = async (name: string) =>
-    page.getByRole("button", { name, exact: true }).evaluate((el) => {
-      const label = el.querySelector("[dir]") ?? el.lastElementChild ?? el;
-      const style = getComputedStyle(label);
+  const choice = page.getByRole("button", { name: /^(結ぶ|持ち帰る)$/ });
+  await expect(choice).toHaveCount(2);
+  await choice.first().evaluate(async (button) => {
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    );
+    for (let node: Element | null = button; node; node = node.parentElement) {
+      await Promise.allSettled(
+        node
+          .getAnimations()
+          .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+          .map((a) => a.finished)
+      );
+    }
+  });
+  const [tie, keep] = await choice.evaluateAll((buttons) =>
+    buttons.map((el) => {
+      const style = getComputedStyle(el.querySelector("[dir]") ?? el.lastElementChild ?? el);
       return [
         style.fontSize,
         style.fontFamily,
@@ -92,10 +106,10 @@ test("結んだ後に閉じても今日の結果を確認できる", async ({ pa
         style.lineHeight,
         el.getBoundingClientRect().height,
       ];
-    });
-  const tie = await metrics("結ぶ");
+    })
+  );
   expect(tie[0]).toBe("18px");
-  expect(await metrics("持ち帰る")).toEqual(tie);
+  expect(keep).toEqual(tie);
   await tap("結ぶ");
   await expect(page.getByRole("heading", { name: "おみくじを結びました" })).toBeVisible();
   await tap("閉じる");
