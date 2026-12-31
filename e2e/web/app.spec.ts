@@ -9,7 +9,7 @@ test.describe("Digital Omikuji Web", () => {
   test("should display title and draw button", async ({ page }) => {
     await gotoRoute(page, "/");
 
-    await expect(page.getByText(/デジタルおみくじ/).first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/新春おみくじ/).first()).toBeVisible({ timeout: 10000 });
     await expect(page.getByRole("button", { name: "おみくじを引く" })).toBeVisible({
       timeout: 10000,
     });
