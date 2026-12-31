@@ -27,7 +27,7 @@ test("五つのテーマとおまかせ、通常を選び、テーマ結果は�
       localStorage.getItem("omikuji_history_v2"),
       localStorage.getItem("omikuji_last_draw_date"),
     ]);
-  await button("おみくじを引く").click();
+  await button("タップして引く").click();
   await button("おみくじを開く").click();
   await button("持ち帰る").click();
   await expect(button("結果をもう一度見る")).toBeVisible();
@@ -43,7 +43,7 @@ test("五つのテーマとおまかせ、通常を選び、テーマ結果は�
       "aria-checked",
       "true"
     );
-    await button("おみくじを引く").click();
+    await button("タップして引く").click();
     await button("おみくじを開く").click();
     const card = page.getByTestId("share-card");
     await expect(card.getByTestId("result-theme")).toBeVisible();
@@ -65,7 +65,7 @@ test("五つのテーマとおまかせ、通常を選び、テーマ結果は�
     await button("もう一枚引く").click();
   }
   await page.getByRole("radio", { name: "通常のおみくじ", exact: true }).click();
-  await button("おみくじを引く").click();
+  await button("タップして引く").click();
   await button("おみくじを開く").click();
   await expect(page.getByTestId("share-card").getByTestId("result-theme")).toHaveCount(0);
   await button("結ぶ").click();
@@ -84,7 +84,7 @@ test("iPhone相当の表示領域で開封ボタンと運勢が初期画面に�
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const viewport = page.getByTestId("experience-viewport");
-  await page.getByRole("button", { name: "おみくじを引く", exact: true }).click();
+  await page.getByRole("button", { name: "タップして引く", exact: true }).click();
   const open = page.getByRole("button", { name: "おみくじを開く", exact: true });
   await expect(open).toBeInViewport();
   const screen = await viewport.boundingBox();

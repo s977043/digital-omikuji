@@ -6,7 +6,7 @@ test("結果から次のテーマへ直接進み、今日の一枚を維持す�
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
-  await button("おみくじを引く").click();
+  await button("タップして引く").click();
   await button("おみくじを開く").click();
   const card = page.getByTestId("share-card");
   const title = await card.getByRole("heading", { name: /運勢は/ }).textContent();
@@ -37,7 +37,7 @@ test("結果から次のテーマへ直接進み、今日の一枚を維持す�
   await expect(card.getByText("別のおみくじを引く")).toHaveCount(0);
   await next.click();
   await page.getByRole("radio", { name: "七福神巡り", exact: true }).click();
-  await button("おみくじを引く").click();
+  await button("タップして引く").click();
   await button("おみくじを開く").click();
   await expect(card.getByRole("heading", { name: /福を授ける神様は/ })).toBeInViewport();
   await expect(button("もう一枚引く")).toBeInViewport({ ratio: 1 });

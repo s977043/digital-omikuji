@@ -19,7 +19,7 @@ test("七福神7柱は別抽選・専用絵・結果だけのPNG", async ({ page
       },
       (i + 0.5) / 7
     );
-    await page.getByRole("button", { name: "おみくじを引く", exact: true }).click();
+    await page.getByRole("button", { name: "タップして引く", exact: true }).click();
     await page.getByRole("button", { name: "おみくじを開く", exact: true }).click();
     const card = page.getByTestId("share-card");
     await expect(
@@ -60,7 +60,7 @@ test("6機種相当の短い画面で選択・開封・再抽選を操作でき�
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await expect(
-      page.getByRole("button", { name: "おみくじを引く", exact: true })
+      page.getByRole("button", { name: "タップして引く", exact: true })
     ).toBeInViewport();
     await page.getByRole("button", { name: /保存しないモードへ/ }).click();
     await expect(page.getByRole("button", { name: "ヘルプ", exact: true })).toBeInViewport();
@@ -71,7 +71,7 @@ test("6機種相当の短い画面で選択・開封・再抽選を操作でき�
     await page.getByRole("radio", { name: "金みくじ", exact: true }).press("ArrowLeft");
     await expect(radio).toBeChecked();
     await expect(radio).toHaveAccessibleDescription("吉凶なし・7柱の福");
-    const draw = page.getByRole("button", { name: "おみくじを引く", exact: true });
+    const draw = page.getByRole("button", { name: "タップして引く", exact: true });
     await expect(draw).toBeInViewport();
     await draw.click();
     const open = page.getByRole("button", { name: "おみくじを開く", exact: true });

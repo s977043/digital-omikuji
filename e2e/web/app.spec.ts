@@ -14,9 +14,9 @@ test.describe("Digital Omikuji Web", () => {
     await expect(
       page.getByText("1日1回。今日の結果は何度でも読み返せます。", { exact: false })
     ).toBeVisible();
-    await expect(page.getByText("ボタンをタップして始めます。", { exact: false })).toBeVisible();
+    await expect(page.getByRole("button", { name: "タップして引く", exact: true })).toBeVisible();
     await expect(page.getByText(/シェイクでもタップでも/)).toHaveCount(0);
-    await page.getByRole("button", { name: "おみくじを引く", exact: true }).click();
+    await page.getByRole("button", { name: "タップして引く", exact: true }).click();
 
     await page.getByRole("button", { name: "おみくじを開く", exact: true }).click();
     const result = page.getByRole("dialog", { name: "おみくじ結果", exact: true });
@@ -33,14 +33,14 @@ test.describe("Digital Omikuji Web", () => {
     expect(await page.evaluate(() => localStorage.getItem("omikuji_history_v2"))).toBe(
       savedHistory
     );
-    await expect(page.getByRole("button", { name: "おみくじを引く", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "タップして引く", exact: true })).toHaveCount(0);
   });
 
   test("should display title and draw button", async ({ page }) => {
     await gotoRoute(page, "/");
 
     await expect(page.getByText(/新春おみくじ/).first()).toBeVisible({ timeout: 10000 });
-    await expect(page.getByRole("button", { name: "おみくじを引く" })).toBeVisible({
+    await expect(page.getByRole("button", { name: "タップして引く" })).toBeVisible({
       timeout: 10000,
     });
     await expect(page.getByRole("button", { name: "履歴を見る" })).toBeVisible({
@@ -51,7 +51,7 @@ test.describe("Digital Omikuji Web", () => {
   test("should draw omikuji and show result", async ({ page }) => {
     await gotoRoute(page, "/");
 
-    const drawButton = page.getByRole("button", { name: "おみくじを引く" });
+    const drawButton = page.getByRole("button", { name: "タップして引く" });
     await expect(drawButton).toBeVisible({ timeout: 15000 });
     await drawButton.click();
 
@@ -68,7 +68,7 @@ test.describe("Digital Omikuji Web", () => {
   test("result overlay is exposed as a modal dialog (focus trap attributes)", async ({ page }) => {
     await gotoRoute(page, "/");
 
-    const drawButton = page.getByRole("button", { name: "おみくじを引く" });
+    const drawButton = page.getByRole("button", { name: "タップして引く" });
     await expect(drawButton).toBeVisible({ timeout: 15000 });
     await drawButton.click();
 
@@ -126,7 +126,7 @@ test("empty history offers an explicit return to the fortune screen", async ({ p
   expect(actionBox!.y + actionBox!.height).toBeLessThanOrEqual(versionBox!.y);
   await action.click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("button", { name: "おみくじを引く", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "タップして引く", exact: true })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
@@ -158,12 +158,12 @@ test("reduced motion preference survives reload and can be turned off", async ({
   await expect(toggle).toBeEnabled();
   await expect(toggle).not.toBeChecked();
   await page.getByRole("button", { name: "← 戻る", exact: true }).click();
-  await expect(page.getByRole("button", { name: "おみくじを引く", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "タップして引く", exact: true })).toBeVisible();
 });
 
 test("cancelling history deletion preserves the saved fortune after reload", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "おみくじを引く", exact: true }).click();
+  await page.getByRole("button", { name: "タップして引く", exact: true }).click();
   await page.getByRole("button", { name: "おみくじを開く", exact: true }).click();
   const result = page.getByRole("dialog", { name: "おみくじ結果", exact: true });
   await expect(result).toBeVisible({ timeout: 20000 });
@@ -198,7 +198,7 @@ test("cancelling history deletion preserves the saved fortune after reload", asy
 
 test("rapid double activation saves one fortune and revisits the same result", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "おみくじを引く", exact: true }).dblclick();
+  await page.getByRole("button", { name: "タップして引く", exact: true }).dblclick();
   await page.getByRole("button", { name: "おみくじを開く", exact: true }).click();
   const result = page.getByRole("dialog", { name: "おみくじ結果", exact: true });
   await expect(result).toBeVisible({ timeout: 20000 });
@@ -207,7 +207,7 @@ test("rapid double activation saves one fortune and revisits the same result", a
   expect(saved).not.toBeNull();
   expect(JSON.parse(saved!)).toHaveLength(1);
   await result.getByRole("button", { name: "持ち帰る", exact: true }).click();
-  await expect(page.getByRole("button", { name: "おみくじを引く", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "タップして引く", exact: true })).toHaveCount(0);
   await page.reload();
   await page.getByRole("button", { name: "結果をもう一度見る", exact: true }).click();
   await expect(result).toHaveText(resultText, { useInnerText: true });

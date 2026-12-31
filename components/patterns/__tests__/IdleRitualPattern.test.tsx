@@ -34,7 +34,10 @@ describe("IdleRitualPattern", () => {
         />
       );
       expect(getByText(guide)).toBeTruthy();
-      expect(getByRole("button", { name: "おみくじを引く" }).props.accessibilityHint).toBe(guide);
+      expect(
+        getByRole("button", { name: platform === "web" ? "タップして引く" : "おみくじを引く" })
+          .props.accessibilityHint
+      ).toBe(guide);
     }
   );
 

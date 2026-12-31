@@ -108,7 +108,9 @@ export function IdleRitualPattern({
           ? "今日の結果は「履歴」からも見られます"
           : guest
             ? "この結果は履歴に残りません"
-            : firstDrawGuide}
+            : Platform.OS === "web" && webShake
+              ? t("home.dailyDrawNote")
+              : firstDrawGuide}
       </Text>
 
       {showThemes && <ThemePicker value={themeSelection} onChange={onThemeChange} />}
@@ -121,19 +123,20 @@ export function IdleRitualPattern({
           accessibilityLabel="結果をもう一度見る"
           style={{ width: "100%", maxWidth: 292, minHeight: 60 }}
         />
+      ) : Platform.OS === "web" && webShake ? (
+        <WebShake key={`${guest}:${themeSelection ?? "classic"}`} onDraw={onDraw} />
       ) : (
         <>
           <Button
-            label="おみくじを引く"
+            label={Platform.OS === "web" ? "タップして引く" : "おみくじを引く"}
             onPress={onDraw}
             variant="primaryRitual"
-            accessibilityLabel="おみくじを引く"
+            accessibilityLabel={Platform.OS === "web" ? "タップして引く" : "おみくじを引く"}
             accessibilityHint={guest ? drawInstruction : firstDrawGuide}
             style={{ width: "100%", maxWidth: 292, minHeight: 60 }}
           />
         </>
       )}
-      {webShake && !hasDrawnToday ? <WebShake key={String(guest)} onDraw={onDraw} /> : null}
       {onSwitchMode ? (
         <View style={{ marginTop: 14, alignItems: "center" }}>
           <Button

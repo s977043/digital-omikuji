@@ -14,7 +14,7 @@ for (const viewport of [
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
         .toBeLessThanOrEqual(viewport.width);
     };
-    const draw = page.getByRole("button", { name: "おみくじを引く", exact: true });
+    const draw = page.getByRole("button", { name: "タップして引く", exact: true });
     await expect(draw).toBeVisible();
     await expect(draw).toBeInViewport({ ratio: 1 });
     await page.evaluate(() => document.fonts.ready);
