@@ -36,7 +36,7 @@ test("五つのテーマとおまかせ、通常を選び、テーマ結果は�
   await page.getByRole("button", { name: /保存しないモードへ/ }).click();
   await expect(page.getByText("勇気を。抽選率は同じ")).toBeInViewport();
   await expect(page.getByRole("button", { name: "ヘルプ", exact: true })).toBeInViewport();
-  const themes = ["七福神みくじ", "金みくじ", "恋みくじ", "縁みくじ", "強運みくじ"];
+  const themes = ["七福神巡り", "金みくじ", "恋みくじ", "縁みくじ", "強運みくじ"];
   for (const theme of [...themes, "おまかせ"]) {
     await page.getByRole("radio", { name: theme, exact: true }).click();
     await expect(page.getByRole("radio", { name: theme, exact: true })).toHaveAttribute(
@@ -53,11 +53,16 @@ test("五つのテーマとおまかせ、通常を選び、テーマ結果は�
       await expect(card.getByTestId("result-theme")).toHaveText(theme);
     }
     await expect(card.getByText("この結果は履歴に残りません。")).toBeVisible();
+    if (theme !== "おまかせ" && theme !== "七福神巡り") {
+      await expect(card.getByTestId("theme-portrait")).toBeVisible();
+      await expect(card.getByTestId("fortune-detail-value")).toHaveCount(3);
+      await expect(card.getByText("福を招く一歩")).toBeVisible();
+    }
     expect(await save()).toEqual(before);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true
     );
-    await button("次の人へ").click();
+    await button("もう一枚引く").click();
   }
   await page.getByRole("radio", { name: "通常のおみくじ", exact: true }).click();
   await button("おみくじを引く").click();

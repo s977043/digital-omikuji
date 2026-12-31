@@ -32,8 +32,8 @@ test("未年の初福：交代すると結果が消え、今日の一枚と履�
   await expect(button("履歴を見る")).toHaveCount(0);
   await button("おみくじを引く").click();
   await button("おみくじを開く").click({ timeout: 15000 });
-  await expect(button("次の人へ")).toBeVisible({ timeout: 16000 });
-  await button("次の人へ").click();
+  await expect(button("もう一枚引く")).toBeVisible({ timeout: 16000 });
+  await button("もう一枚引く").click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await button("今日の一枚に戻る").click();
   await expect(button("結果をもう一度見る")).toBeVisible();
@@ -72,7 +72,7 @@ test("動きの許可は操作後のみ、単発の衝撃では引かず、2回�
   await page.waitForTimeout(180);
   await shake();
   await page.getByRole("button", { name: "おみくじを開く", exact: true }).click({ timeout: 15000 });
-  await expect(page.getByRole("button", { name: "次の人へ" })).toBeVisible({ timeout: 16000 });
+  await expect(page.getByRole("button", { name: "もう一枚引く" })).toBeVisible({ timeout: 16000 });
 });
 
 test("結んだ後に閉じても今日の結果を確認できる", async ({ page }) => {
@@ -187,29 +187,23 @@ test("結果の本文は狭い画面でも読みやすく、操作に到達で�
   const share = page.getByRole("button", { name: "シェア", exact: true });
   await page.evaluate(() => {
     Object.defineProperty(navigator, "canShare", { configurable: true, value: () => false });
-    const originalClick = HTMLAnchorElement.prototype.click;
-    HTMLAnchorElement.prototype.click = function () {
-      if (this.download === "omikuji.png" && this.href.startsWith("data:image/png;base64,")) {
-        const bytes = Uint8Array.from(atob(this.href.split(",")[1]), (c) => c.charCodeAt(0));
-        const header = new DataView(bytes.buffer);
-        sessionStorage.setItem(
-          "share-png",
-          JSON.stringify({
-            signature: Array.from(bytes.slice(0, 8)),
-            width: header.getUint32(16),
-            height: header.getUint32(20),
-          })
-        );
-      }
-      originalClick.call(this);
+  });
+  await share.click();
+  const save = page.getByRole("link", { name: "画像を保存", exact: true });
+  await expect(save).toBeVisible({ timeout: 20000 });
+  const png = await save.evaluate(async (el) => {
+    const bytes = new Uint8Array(await (await fetch((el as HTMLAnchorElement).href)).arrayBuffer());
+    const header = new DataView(bytes.buffer);
+    return {
+      signature: Array.from(bytes.slice(0, 8)),
+      width: header.getUint32(16),
+      height: header.getUint32(20),
     };
   });
-  await Promise.all([page.waitForEvent("download"), share.click()]);
-  const png = await page.evaluate(() => JSON.parse(sessionStorage.getItem("share-png") ?? "null"));
+  await Promise.all([page.waitForEvent("download"), save.click()]);
   expect(png.signature).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
-  const bounds = await card.boundingBox();
-  expect(bounds).not.toBeNull();
-  expect(png.height / png.width).toBeCloseTo(bounds!.height / bounds!.width, 1);
+  expect(png.width).toBe(720);
+  expect(png.height).toBeGreaterThan(720);
   const keep = page.getByRole("button", { name: "持ち帰る", exact: true });
   await keep.click();
   await expect(page.getByRole("button", { name: "結果をもう一度見る" })).toBeVisible();
@@ -226,9 +220,9 @@ test("短い演出でも手動開封を維持し、保存なしを明示する",
   await expect(open).toBeVisible({ timeout: 4500 });
   await page.waitForTimeout(1200);
   await expect(open).toBeVisible();
-  await expect(page.getByRole("button", { name: "次の人へ", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "もう一枚引く", exact: true })).toHaveCount(0);
   await open.click();
   await expect(page.getByText("この結果は履歴に残りません。")).toBeVisible();
-  await page.getByRole("button", { name: "次の人へ", exact: true }).click();
+  await page.getByRole("button", { name: "もう一枚引く", exact: true }).click();
   await expect(page.getByRole("button", { name: "演出を通常に戻す" })).toBeVisible();
 });

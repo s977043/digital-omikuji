@@ -1,24 +1,8 @@
 import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { FORTUNE_THEMES, THEME_IDS, ThemeSelection } from "../../domain/fortuneThemes";
+import { ThemeSelection } from "../../domain/fortuneThemes";
 
-const options = [
-  {
-    id: "random" as const,
-    label: "おまかせ",
-    description: "5テーマからランダム",
-    mark: "福",
-    ink: "#8a3027",
-  },
-  ...THEME_IDS.map((id) => ({ id, ...FORTUNE_THEMES[id] })),
-  {
-    id: "classic" as const,
-    label: "通常のおみくじ",
-    description: "いつもの七つの運勢",
-    mark: "籤",
-    ink: "#544638",
-  },
-];
+import { options } from "./themeOptions";
 
 export function ThemePicker({
   value,

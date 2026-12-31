@@ -9,3 +9,98 @@
     max-height: 100vh !important;
   }
 }
+
+/* Native radio inputs preserve standard keyboard navigation and screen-reader semantics. */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.theme-option {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 6px;
+  min-height: 60px;
+  border: 2px solid #bcaa8b;
+  border-radius: 8px;
+  padding: 6px;
+  background: #fffaf0;
+  color: #34251e;
+  cursor: pointer;
+}
+.theme-option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+.theme-option:has(input:focus-visible) {
+  outline: 3px solid #ffde81;
+  outline-offset: 2px;
+}
+.theme-selected {
+  background: #fff2cb;
+  border-color: #e6a934;
+}
+.theme-wide {
+  grid-column: 1/-1;
+  min-height: 44px;
+}
+.theme-mark {
+  font-size: 19px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.theme-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.theme-copy strong {
+  font-size: 15px;
+  line-height: 19px;
+}
+.theme-copy > span {
+  font-size: 12px;
+  line-height: 16px;
+  color: #5e4c3e;
+}
+@supports (height: 100dvh) {
+  [data-testid="ritual-hero"] {
+    width: clamp(116px, calc(100dvh - 452px), 220px) !important;
+    height: clamp(116px, calc(100dvh - 452px), 220px) !important;
+    border-radius: 50% !important;
+  }
+  [data-testid="ritual-hero-art"] {
+    width: clamp(104px, calc(100dvh - 464px), 196px) !important;
+    height: clamp(104px, calc(100dvh - 464px), 196px) !important;
+    border-radius: 50% !important;
+  }
+}
+
+.share-download,
+.share-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: 1px solid #9c7846;
+  border-radius: 8px;
+  color: #4d2e16;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  background: #fff9e9;
+  text-align: center;
+}
+.share-download:focus-visible,
+.share-open:focus-visible {
+  outline: 3px solid #805016;
+  outline-offset: 2px;
+}

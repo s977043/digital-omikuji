@@ -42,6 +42,7 @@ export function IdleRitualPattern({
     <View style={{ alignItems: "center", width: "100%", maxWidth: 360 }}>
       {!showThemes && (
         <View
+          testID="ritual-hero"
           style={{
             width: circleSize,
             height: circleSize,
@@ -55,6 +56,7 @@ export function IdleRitualPattern({
           }}
         >
           <Image
+            testID="ritual-hero-art"
             source={
               hasDrawnToday
                 ? require("../../assets/omikuji_confirmed.webp")
@@ -90,7 +92,7 @@ export function IdleRitualPattern({
           fontSize: isCompactHeight ? 14 : 15,
           lineHeight: isCompactHeight ? 22 : 24,
           textAlign: "center",
-          marginBottom: isCompactHeight ? 16 : 24,
+          marginBottom: showThemes ? 10 : isCompactHeight ? 16 : 24,
           fontFamily: getStringToken("primitive.typography.family.ritualBody"),
         }}
       >

@@ -21,8 +21,9 @@ import { Button } from "../components/design-system/Button";
 import { MuteToggle } from "../components/design-system/MuteToggle";
 import { PageHeader } from "../components/design-system/PageHeader";
 import { getStringToken } from "../design-system";
-import { drawOmikuji } from "../domain";
-import { resolveTheme, ThemeId, ThemeSelection } from "../domain/fortuneThemes";
+import { drawGuestResult, GuestResult } from "../domain/sevenGods";
+import { DeityResultPattern } from "../components/patterns/DeityResultPattern";
+import { ThemeSelection } from "../domain/fortuneThemes";
 
 const SHAKE_THRESHOLD = 1.8;
 
@@ -32,17 +33,19 @@ export default function OmikujiApp() {
   const daily = useOmikujiLogic();
   const [guest, setGuest] = React.useState(false);
   const [themeSelection, setThemeSelection] = React.useState<ThemeSelection>("random");
-  const [temporary, setTemporary] = React.useState<{
-    fortune: ReturnType<typeof drawOmikuji>;
-    theme: ThemeId | null;
-  } | null>(null);
+  const [temporary, setTemporary] = React.useState<GuestResult | null>(null);
   const drawTemporary = React.useCallback(async () => {
-    const result = drawOmikuji();
-    setTemporary({ fortune: result, theme: resolveTheme(themeSelection) });
+    const result = drawGuestResult(themeSelection);
+    setTemporary(result);
     return result;
   }, [themeSelection]);
   const clearTemporary = React.useCallback(() => setTemporary(null), []);
-  const fortune = guest ? (temporary?.fortune ?? null) : daily.fortune;
+  const fortune = guest
+    ? temporary?.kind === "fortune"
+      ? temporary.fortune
+      : null
+    : daily.fortune;
+  const deity = guest && temporary?.kind === "deity" ? temporary.deity : null;
   const hasDrawnToday = !guest && daily.hasDrawnToday;
   const osReducedMotion = useReducedMotion();
   const { settings: appSettings } = useAppSettings();
@@ -57,7 +60,7 @@ export default function OmikujiApp() {
       resetFortune: guest ? clearTemporary : daily.resetFortune,
       playSound,
       hasDrawnToday,
-      hasFortune: fortune !== null,
+      hasFortune: fortune !== null || deity !== null,
     });
 
   const appVariant =
@@ -174,7 +177,7 @@ export default function OmikujiApp() {
               ? "おみくじを開く"
               : appState === "OPENING"
                 ? "おみくじを開いています"
-                : appState === "RESULT" && fortune
+                : appState === "RESULT" && (fortune || deity)
                   ? "おみくじ結果"
                   : undefined
       }
@@ -189,10 +192,12 @@ export default function OmikujiApp() {
             }
             onOpen={handleOpen}
           />
+        ) : appState === "RESULT" && deity ? (
+          <DeityResultPattern deity={deity} onReset={handleReset} reducedMotion={reducedMotion} />
         ) : appState === "RESULT" && fortune ? (
           <ResultPattern
             guest={guest}
-            theme={guest ? (temporary?.theme ?? null) : null}
+            theme={guest && temporary?.kind === "fortune" ? temporary.theme : null}
             fortune={fortune}
             onReset={handleReset}
             reducedMotion={reducedMotion}
