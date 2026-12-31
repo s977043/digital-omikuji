@@ -1,10 +1,10 @@
 import React from "react";
 import { Image, Text, View } from "react-native";
-import { useTranslation } from "react-i18next";
+import { useHydratedTranslation } from "../../hooks/useHydratedTranslation";
 import { getStringToken } from "../../design-system";
 
 export function HistoryEmptyState() {
-  const { t } = useTranslation();
+  const { t } = useHydratedTranslation();
 
   return (
     <View

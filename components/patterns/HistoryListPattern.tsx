@@ -1,6 +1,6 @@
 import React from "react";
 import { FlatList, View } from "react-native";
-import { useTranslation } from "react-i18next";
+import { useHydratedTranslation } from "../../hooks/useHydratedTranslation";
 import { HistoryEntry } from "../../utils/HistoryStorage";
 import { getFortuneText } from "../../domain";
 import { HistoryEmptyState } from "../design-system/HistoryEmptyState";
@@ -11,7 +11,7 @@ interface HistoryListPatternProps {
 }
 
 export function HistoryListPattern({ history }: HistoryListPatternProps) {
-  const { t } = useTranslation();
+  const { t } = useHydratedTranslation();
 
   if (history.length === 0) {
     return <HistoryEmptyState />;

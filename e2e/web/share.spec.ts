@@ -4,7 +4,7 @@ test("iPhone向け共有は準備後の新しいタップで起動し、拒否�
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.evaluate(() => {
-    const w = window as unknown as { shareCalls: Array<{ active: boolean; name: string }> };
+    const w = window as unknown as { shareCalls: { active: boolean; name: string }[] };
     w.shareCalls = [];
     Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
     Object.defineProperty(navigator, "share", {
@@ -56,4 +56,15 @@ test("画像生成失敗でも文章共有の導線を残す", async ({ page }) 
     page.getByText("画像を作成できませんでした。もう一度お試しください。文章でも共有できます。")
   ).toBeVisible({ timeout: 20000 });
   await expect(page.getByRole("button", { name: "文章とリンクを共有", exact: true })).toBeVisible();
+});
+
+test.describe("English browser hydration", () => {
+  test.use({ locale: "en-US" });
+  test("loads the translated settings button without page errors", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });

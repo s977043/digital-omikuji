@@ -1,3 +1,4 @@
+import { useHydrated } from "../../hooks/useHydrated";
 import React, { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { Button } from "../design-system/Button";
@@ -5,19 +6,13 @@ import { Button } from "../design-system/Button";
 type MotionAPI = typeof DeviceMotionEvent & { requestPermission?: () => Promise<string> };
 
 export function WebShake({ onDraw }: { onDraw: () => void }) {
-  const [state, setState] = useState<"hidden" | "ready" | "pending" | "armed" | "failed">("hidden");
+  const [state, setState] = useState<"ready" | "pending" | "armed" | "failed">("ready");
   const [oneShake, setOneShake] = useState(false);
   const draw = useRef(onDraw);
-  draw.current = onDraw;
+  const hydrated = useHydrated();
   useEffect(() => {
-    if (
-      typeof window !== "undefined" &&
-      window.isSecureContext &&
-      window.DeviceMotionEvent &&
-      navigator.maxTouchPoints > 0
-    )
-      setState("ready");
-  }, []);
+    draw.current = onDraw;
+  }, [onDraw]);
   async function activate() {
     if (state === "armed") {
       setState("ready");
@@ -68,7 +63,14 @@ export function WebShake({ onDraw }: { onDraw: () => void }) {
       document.removeEventListener("visibilitychange", stop);
     };
   }, [state]);
-  if (state === "hidden") return null;
+  if (
+    !hydrated ||
+    typeof window === "undefined" ||
+    !window.isSecureContext ||
+    !window.DeviceMotionEvent ||
+    !(navigator.maxTouchPoints > 0)
+  )
+    return null;
   return (
     <View style={{ alignItems: "center", marginTop: 8 }}>
       {state === "failed" && (

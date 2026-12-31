@@ -1,6 +1,7 @@
+import { useHydrated } from "../hooks/useHydrated";
 import React from "react";
 import { Platform, Text, useWindowDimensions, View } from "react-native";
-import { useTranslation } from "react-i18next";
+import { useHydratedTranslation } from "../hooks/useHydratedTranslation";
 import Constants from "expo-constants";
 import { router } from "expo-router";
 import { useOmikujiLogic } from "../hooks/useOmikujiLogic";
@@ -28,7 +29,7 @@ import { ThemeSelection } from "../domain/fortuneThemes";
 const SHAKE_THRESHOLD = 1.8;
 
 export default function OmikujiApp() {
-  const { t } = useTranslation();
+  const { t } = useHydratedTranslation();
   const { height: viewportHeight } = useWindowDimensions();
   const daily = useOmikujiLogic();
   const [guest, setGuest] = React.useState(false);
@@ -66,8 +67,7 @@ export default function OmikujiApp() {
   const appVariant =
     Constants.expoConfig?.extra?.appVariant ?? (__DEV__ ? "development" : "production");
   const showDebug = __DEV__ && appVariant === "development";
-  const [mounted, setMounted] = React.useState(Platform.OS !== "web");
-  React.useEffect(() => setMounted(true), []);
+  const mounted = useHydrated();
   const isCompactLayout = !mounted || viewportHeight < COMPACT_HEIGHT_BREAKPOINT;
 
   useShakeDetection({

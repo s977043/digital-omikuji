@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { Alert, Platform, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
-import { useTranslation } from "react-i18next";
+import { useHydratedTranslation } from "../hooks/useHydratedTranslation";
 import { HistoryEntry, clearHistory, getHistory } from "../utils/HistoryStorage";
 import { navigateBackOrReplace } from "../utils/navigation";
 import { VersionDisplay } from "../components/VersionDisplay";
@@ -12,7 +12,7 @@ import { HistoryListPattern } from "../components/patterns/HistoryListPattern";
 import { getStringToken } from "../design-system";
 
 export default function HistoryScreen() {
-  const { t } = useTranslation();
+  const { t } = useHydratedTranslation();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
