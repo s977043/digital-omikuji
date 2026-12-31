@@ -1,5 +1,5 @@
 import React, { ReactNode, useCallback } from "react";
-import { Pressable, StyleProp, Text, TextStyle, View, ViewStyle } from "react-native";
+import { Platform, Pressable, StyleProp, Text, TextStyle, View, ViewStyle } from "react-native";
 import * as Haptics from "expo-haptics";
 import { getComponentTokens, getStringToken } from "../../design-system";
 import { triggerHaptic } from "../../utils/haptics";
@@ -83,6 +83,12 @@ export function Button({
           flexDirection: "row",
         },
         style,
+        Platform.OS === "web" && pressed && variant !== "textLink"
+          ? {
+              borderColor: "#fff2b6",
+              boxShadow: "0 0 0 3px rgba(255,208,105,0.65)",
+            }
+          : undefined,
       ]}
     >
       {iconElement ? (

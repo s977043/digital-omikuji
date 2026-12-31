@@ -60,6 +60,14 @@ export function PaperResultCard({
     paddingVertical: isCompactHeight ? 10 : 12,
   };
 
+  const choiceStyle = { ...actionButtonStyle, paddingHorizontal: 8, borderWidth: 2 };
+  const choiceLabel = {
+    fontFamily: getStringToken("primitive.typography.family.ritual"),
+    fontSize: 18,
+    lineHeight: 26,
+    letterSpacing: 0.8,
+  };
+
   const handleShare = () =>
     executeShare({
       shareText,
@@ -231,7 +239,8 @@ export function PaperResultCard({
                     label={t("fortune.tie")}
                     onPress={handleTie}
                     variant="secondaryQuiet"
-                    style={actionButtonStyle}
+                    style={choiceStyle}
+                    textStyle={choiceLabel}
                   />
                 </View>
                 <View style={{ flex: 1 }}>
@@ -239,7 +248,8 @@ export function PaperResultCard({
                     label={guest ? "次の人へ" : t("fortune.keep")}
                     onPress={guest ? onReset : handleKeep}
                     variant="primaryRitual"
-                    style={actionButtonStyle}
+                    style={choiceStyle}
+                    textStyle={choiceLabel}
                   />
                 </View>
               </View>

@@ -78,7 +78,7 @@ export function IdleRitualPattern({
         }}
       >
         {hasDrawnToday
-          ? "今日はもう引いています"
+          ? "今日の結果は「履歴」からも見られます"
           : guest
             ? "この結果は履歴に残りません"
             : "この端末で1日1回・履歴に保存"}

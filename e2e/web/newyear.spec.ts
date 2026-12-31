@@ -63,8 +63,8 @@ test("動きの許可は操作後のみ、単発の衝撃では引かず、2回�
       )
     );
   await shake();
+  await expect(page.getByRole("button", { name: /あと1回/ })).toBeVisible();
   await page.waitForTimeout(180);
-  await expect(armed).toBeVisible();
   await shake();
   await expect(page.getByRole("button", { name: "次の人へ" })).toBeVisible({ timeout: 16000 });
 });
@@ -80,6 +80,22 @@ test("結んだ後に閉じても今日の結果を確認できる", async ({ pa
   });
   await page.waitForTimeout(700);
   await expect(stick).toBeVisible();
+  const metrics = async (name: string) =>
+    page.getByRole("button", { name, exact: true }).evaluate((el) => {
+      const label = el.querySelector("[dir]") ?? el.lastElementChild ?? el;
+      const style = getComputedStyle(label);
+      return [
+        style.fontSize,
+        style.fontFamily,
+        style.fontWeight,
+        style.letterSpacing,
+        style.lineHeight,
+        el.getBoundingClientRect().height,
+      ];
+    });
+  const tie = await metrics("結ぶ");
+  expect(tie[0]).toBe("18px");
+  expect(await metrics("持ち帰る")).toEqual(tie);
   await tap("結ぶ");
   await expect(page.getByRole("heading", { name: "おみくじを結びました" })).toBeVisible();
   await tap("閉じる");

@@ -6,6 +6,7 @@ type MotionAPI = typeof DeviceMotionEvent & { requestPermission?: () => Promise<
 
 export function WebShake({ onDraw }: { onDraw: () => void }) {
   const [state, setState] = useState<"hidden" | "ready" | "pending" | "armed" | "failed">("hidden");
+  const [oneShake, setOneShake] = useState(false);
   const draw = useRef(onDraw);
   draw.current = onDraw;
   useEffect(() => {
@@ -22,6 +23,7 @@ export function WebShake({ onDraw }: { onDraw: () => void }) {
       setState("ready");
       return;
     }
+    setOneShake(false);
     setState("pending");
     try {
       const api = window.DeviceMotionEvent as MotionAPI;
@@ -35,6 +37,7 @@ export function WebShake({ onDraw }: { onDraw: () => void }) {
     if (state !== "armed") return;
     let first: number | undefined;
     let fired = false;
+    let reset: ReturnType<typeof setTimeout> | undefined;
     const stop = () => setState("ready");
     const motion = (event: DeviceMotionEvent) => {
       if (fired || document.hidden) return;
@@ -43,8 +46,11 @@ export function WebShake({ onDraw }: { onDraw: () => void }) {
         return;
       // Require two peaks, not consecutive samples from a single bump.
       const now = performance.now();
-      if (first === undefined || now - first > 850) {
+      if (first === undefined || now - first > 1800) {
         first = now;
+        setOneShake(true);
+        clearTimeout(reset);
+        reset = setTimeout(() => setOneShake(false), 1800);
         return;
       }
       if (now - first < 100) return;
@@ -57,6 +63,7 @@ export function WebShake({ onDraw }: { onDraw: () => void }) {
     document.addEventListener("visibilitychange", stop);
     return () => {
       clearTimeout(timeout);
+      clearTimeout(reset);
       window.removeEventListener("devicemotion", motion);
       document.removeEventListener("visibilitychange", stop);
     };
@@ -71,11 +78,19 @@ export function WebShake({ onDraw }: { onDraw: () => void }) {
       )}
       <Button
         variant="secondaryQuiet"
-        style={{ minHeight: 44, paddingVertical: 8 }}
+        style={{
+          minHeight: 48,
+          paddingVertical: 8,
+          ...(state === "armed"
+            ? { borderColor: "#ffdb87", borderWidth: 2, backgroundColor: "#75351d" }
+            : {}),
+        }}
         disabled={state === "pending"}
         label={
           state === "armed"
-            ? "軽く2回振ってください・中止"
+            ? oneShake
+              ? "あと1回・中止"
+              : "軽く2回振ってください・中止"
             : state === "pending"
               ? "許可を確認中"
               : "振って引く（軽く2回）"
