@@ -59,7 +59,7 @@ it("保存しないモードに切り替えるだけでは抽選を開始しな�
   const onSwitchMode = jest.fn();
   const props = { onDraw, onSwitchMode, onShowResult: jest.fn() };
   const { getByRole, getByText, rerender } = render(<IdleRitualPattern {...props} hasDrawnToday />);
-  fireEvent.press(getByRole("button", { name: "保存せずに引く" }));
+  fireEvent.press(getByRole("button", { name: "みんなで引くモードへ" }));
   expect(onSwitchMode).toHaveBeenCalledTimes(1);
   expect(onDraw).not.toHaveBeenCalled();
   rerender(<IdleRitualPattern {...props} hasDrawnToday={false} guest />);

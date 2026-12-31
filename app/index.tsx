@@ -71,7 +71,6 @@ export default function OmikujiApp() {
       title="新春おみくじ"
       subtitle={guest ? "初福 2027　保存なし" : "初福 2027　未年"}
       tone="experience"
-      trailingAction={<MuteToggle isMuted={isMuted} onToggle={toggleMute} />}
     />
   );
 
@@ -81,6 +80,7 @@ export default function OmikujiApp() {
         label="履歴"
         onPress={() => router.push("/history")}
         variant="secondaryQuiet"
+        style={{ paddingHorizontal: 14 }}
         accessibilityLabel="履歴を見る"
         accessibilityHint="これまでに引いたおみくじの履歴を表示します"
       />
@@ -88,6 +88,7 @@ export default function OmikujiApp() {
         label={t("settings.openButton")}
         onPress={() => router.push("/settings")}
         variant="secondaryQuiet"
+        style={{ paddingHorizontal: 14 }}
         accessibilityLabel={t("settings.openButton")}
         accessibilityHint="アプリの設定画面を開きます"
       />
@@ -107,7 +108,14 @@ export default function OmikujiApp() {
     <ExperienceScreenTemplate
       topBar={header}
       bottomLeftAction={appState === "IDLE" && !guest ? historyAction : undefined}
-      bottomRightAction={appState === "IDLE" ? debugAction : undefined}
+      bottomRightAction={
+        appState === "IDLE" ? (
+          <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+            {debugAction}
+            <MuteToggle isMuted={isMuted} onToggle={toggleMute} />
+          </View>
+        ) : undefined
+      }
       footer={
         appState === "IDLE" && !isCompactLayout ? (
           <View style={{ alignItems: "center", gap: 4 }}>
@@ -150,6 +158,7 @@ export default function OmikujiApp() {
     >
       {appState === "IDLE" ? (
         <IdleRitualPattern
+          webShake={Platform.OS === "web" && appSettings.shakeEnabled}
           hasDrawnToday={hasDrawnToday}
           onDraw={handleShakeStart}
           onShowResult={handleResultView}

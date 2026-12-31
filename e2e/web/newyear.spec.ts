@@ -16,7 +16,10 @@ test("未年の初福：交代すると結果が消え、今日の一枚と履�
   await expect(button("結果をもう一度見る")).toBeVisible();
   const before = await saved();
   expect(before.every(Boolean)).toBe(true);
-  await button("保存せずに引く").click();
+  await button("みんなで引くモードへ").click();
+  await button("音声をオンにする").click();
+  await expect(button("音声をオフにする")).toBeVisible();
+  await button("音声をオフにする").click();
   await expect(page.getByText("この結果は履歴に残りません")).toBeVisible();
   await expect(page.getByRole("heading", { name: "新春おみくじ" })).toBeVisible();
   expect(
@@ -30,4 +33,38 @@ test("未年の初福：交代すると結果が消え、今日の一枚と履�
   await button("今日の一枚に戻る").click();
   await expect(button("結果をもう一度見る")).toBeVisible();
   expect(await saved()).toEqual(before);
+});
+
+test("動きの許可は操作後のみ、単発の衝撃では引かず、2回で抽選する", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "maxTouchPoints", { value: 1 });
+    Object.defineProperty(window, "DeviceMotionEvent", {
+      value: {
+        requestPermission: async () => {
+          sessionStorage.setItem("asked", "yes");
+          return "granted";
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "みんなで引くモードへ" }).click();
+  expect(await page.evaluate(() => sessionStorage.getItem("asked"))).toBeNull();
+  await page.getByRole("button", { name: "振って引く（軽く2回）" }).click();
+  const armed = page.getByRole("button", { name: /軽く2回/ });
+  await expect(armed).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem("asked"))).toBe("yes");
+  const shake = () =>
+    page.evaluate(() =>
+      window.dispatchEvent(
+        Object.assign(new Event("devicemotion"), {
+          accelerationIncludingGravity: { x: 19, y: 0, z: 0 },
+        })
+      )
+    );
+  await shake();
+  await page.waitForTimeout(180);
+  await expect(armed).toBeVisible();
+  await shake();
+  await expect(page.getByRole("button", { name: "次の人へ" })).toBeVisible({ timeout: 16000 });
 });

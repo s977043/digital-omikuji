@@ -25,7 +25,7 @@ export function MuteToggle({ isMuted, onToggle }: MuteToggleProps) {
       onPress={onToggle}
       variant="secondaryQuiet"
       accessibilityLabel={isMuted ? "音声をオンにする" : "音声をオフにする"}
-      style={{ minWidth: 96 }}
+      style={{ minWidth: 86, paddingHorizontal: 12, minHeight: 48 }}
     />
   );
 }

@@ -1,3 +1,4 @@
+import { WebShake } from "./WebShake";
 import React from "react";
 import { Image, Text, useWindowDimensions, View } from "react-native";
 import { Button } from "../design-system/Button";
@@ -7,6 +8,7 @@ import { COMPACT_HEIGHT_BREAKPOINT } from "../../constants/layout";
 interface IdleRitualPatternProps {
   hasDrawnToday: boolean;
   guest?: boolean;
+  webShake?: boolean;
   onSwitchMode?: () => void;
   onDraw: () => void;
   onShowResult: () => void;
@@ -17,6 +19,7 @@ export function IdleRitualPattern({
   onDraw,
   onShowResult,
   guest = false,
+  webShake = false,
   onSwitchMode,
 }: IdleRitualPatternProps) {
   const { height } = useWindowDimensions();
@@ -78,7 +81,7 @@ export function IdleRitualPattern({
           ? "今日はもう引いています"
           : guest
             ? "この結果は履歴に残りません"
-            : "一日一回、この端末に保存"}
+            : "この端末で1日1回・履歴に保存"}
       </Text>
 
       {hasDrawnToday ? (
@@ -101,10 +104,11 @@ export function IdleRitualPattern({
           />
         </>
       )}
+      {webShake && !hasDrawnToday ? <WebShake key={String(guest)} onDraw={onDraw} /> : null}
       {onSwitchMode ? (
-        <View style={{ marginTop: 14 }}>
+        <View style={{ marginTop: 14, alignItems: "center" }}>
           <Button
-            label={guest ? "今日の一枚に戻る" : "保存せずに引く"}
+            label={guest ? "今日の一枚に戻る" : "みんなで引くモードへ"}
             style={{ minHeight: 48, minWidth: 192 }}
             variant="secondaryQuiet"
             onPress={onSwitchMode}
@@ -112,6 +116,11 @@ export function IdleRitualPattern({
               guest ? "毎日の記録に戻ります" : "履歴に残さず何度でも引ける画面に切り替えます"
             }
           />
+          {!guest ? (
+            <Text style={{ color: "white", marginTop: 6, fontSize: 13 }}>
+              保存なし・今日の一枚を使わず何度でも
+            </Text>
+          ) : null}
         </View>
       ) : null}
     </View>
