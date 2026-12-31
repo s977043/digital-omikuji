@@ -4,6 +4,8 @@ const HASHTAGS = ["#初福おみくじ2027", "#令和九年"];
 interface ShareTextParams {
   title: string;
   description: string;
+  guest?: boolean;
+  theme?: string;
 }
 
 /**
@@ -24,5 +26,6 @@ export function buildShareText(params: ShareTextParams): string {
   const hashtags = HASHTAGS.join("\n");
   const url = `${APP_URL}?utm_source=share&utm_campaign=omikuji2027`;
 
-  return `2027年の運勢は\n『${params.title}』\n${params.description}\n\n${hashtags}\n\nあなたも占ってみよう👇\n${url}`;
+  const lead = params.guest ? `${params.theme ?? "お試しみくじ"}（保存なし）` : "2027年の運勢は";
+  return `${lead}\n『${params.title}』\n${params.description}\n\n${hashtags}\n\nあなたも占ってみよう👇\n${url}`;
 }

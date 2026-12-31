@@ -28,6 +28,8 @@ interface PaperResultCardProps {
   onReset: () => void;
   reducedMotion?: boolean;
   guest?: boolean;
+  themeLabel?: string;
+  themeInk?: string;
 }
 
 export function PaperResultCard({
@@ -38,6 +40,8 @@ export function PaperResultCard({
   shareText,
   onReset,
   guest = false,
+  themeLabel,
+  themeInk,
   reducedMotion = false,
 }: PaperResultCardProps) {
   const { t } = useTranslation();
@@ -129,6 +133,11 @@ export function PaperResultCard({
           alignSelf: "center",
         }}
       >
+        {isWeb && height < 620 && (
+          <Text style={{ color: "#fff4dc", textAlign: "center", fontSize: 12, marginBottom: 6 }}>
+            {guest ? "↓ 下へスクロールして次のおみくじへ" : "↓ 下へスクロールして結ぶ・持ち帰る"}
+          </Text>
+        )}
         <SheetViewport
           style={{ flexShrink: 1, minHeight: 0 }}
           {...(isWeb ? { showsVerticalScrollIndicator: true } : {})}
@@ -160,7 +169,8 @@ export function PaperResultCard({
             >
               <View
                 style={{
-                  backgroundColor: Platform.OS === "web" ? "#96392d" : resultTokens.trimColor,
+                  backgroundColor:
+                    Platform.OS === "web" ? (themeInk ?? "#96392d") : resultTokens.trimColor,
                   paddingVertical: isCompactHeight ? 10 : 14,
                   paddingHorizontal: 20,
                   borderTopLeftRadius: Platform.OS === "web" ? 4 : 12,
@@ -176,7 +186,7 @@ export function PaperResultCard({
                     fontFamily: getStringToken("primitive.typography.family.ritual"),
                   }}
                 >
-                  初福 2027　御神籤
+                  {"初福 2027　御神籤"}
                 </Text>
               </View>
 
@@ -186,6 +196,21 @@ export function PaperResultCard({
                   ? { contentContainerStyle: detailPadding, showsVerticalScrollIndicator: true }
                   : {})}
               >
+                {themeLabel && (
+                  <Text
+                    testID="result-theme"
+                    style={{
+                      color: themeInk ?? ink,
+                      fontSize: 18,
+                      fontWeight: "700",
+                      textAlign: "center",
+                      marginBottom: 6,
+                      fontFamily: readingFont,
+                    }}
+                  >
+                    {themeLabel}
+                  </Text>
+                )}
                 <Text
                   accessibilityRole="header"
                   accessibilityLabel={`運勢は${fortuneTitle}`}

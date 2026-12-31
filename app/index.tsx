@@ -22,6 +22,7 @@ import { MuteToggle } from "../components/design-system/MuteToggle";
 import { PageHeader } from "../components/design-system/PageHeader";
 import { getStringToken } from "../design-system";
 import { drawOmikuji } from "../domain";
+import { resolveTheme, ThemeId, ThemeSelection } from "../domain/fortuneThemes";
 
 const SHAKE_THRESHOLD = 1.8;
 
@@ -30,14 +31,18 @@ export default function OmikujiApp() {
   const { height: viewportHeight } = useWindowDimensions();
   const daily = useOmikujiLogic();
   const [guest, setGuest] = React.useState(false);
-  const [temporary, setTemporary] = React.useState<ReturnType<typeof drawOmikuji> | null>(null);
+  const [themeSelection, setThemeSelection] = React.useState<ThemeSelection>("random");
+  const [temporary, setTemporary] = React.useState<{
+    fortune: ReturnType<typeof drawOmikuji>;
+    theme: ThemeId | null;
+  } | null>(null);
   const drawTemporary = React.useCallback(async () => {
     const result = drawOmikuji();
-    setTemporary(result);
+    setTemporary({ fortune: result, theme: resolveTheme(themeSelection) });
     return result;
-  }, []);
+  }, [themeSelection]);
   const clearTemporary = React.useCallback(() => setTemporary(null), []);
-  const fortune = guest ? temporary : daily.fortune;
+  const fortune = guest ? (temporary?.fortune ?? null) : daily.fortune;
   const hasDrawnToday = !guest && daily.hasDrawnToday;
   const osReducedMotion = useReducedMotion();
   const { settings: appSettings } = useAppSettings();
@@ -73,27 +78,42 @@ export default function OmikujiApp() {
       title="新春おみくじ"
       subtitle={guest ? "初福 2027　保存なし" : "初福 2027　未年"}
       tone="experience"
+      trailingAction={
+        Platform.OS === "web" && appState === "IDLE" ? (
+          <Button
+            label="ヘルプ"
+            onPress={() => router.push("/help")}
+            variant="textLink"
+            textStyle={{ color: "#fff4dc", fontSize: 14 }}
+            style={{ minHeight: 44, paddingHorizontal: 8 }}
+          />
+        ) : undefined
+      }
     />
   );
 
   const historyAction = (
-    <View className="flex-row gap-2">
-      <Button
-        label="履歴"
-        onPress={() => router.push("/history")}
-        variant="secondaryQuiet"
-        style={{ paddingHorizontal: 14 }}
-        accessibilityLabel="履歴を見る"
-        accessibilityHint="これまでに引いたおみくじの履歴を表示します"
-      />
-      <Button
-        label={t("settings.openButton")}
-        onPress={() => router.push("/settings")}
-        variant="secondaryQuiet"
-        style={{ paddingHorizontal: 14 }}
-        accessibilityLabel={t("settings.openButton")}
-        accessibilityHint="アプリの設定画面を開きます"
-      />
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      {!guest && (
+        <Button
+          label="履歴"
+          onPress={() => router.push("/history")}
+          variant="secondaryQuiet"
+          style={{ paddingHorizontal: 14 }}
+          accessibilityLabel="履歴を見る"
+          accessibilityHint="これまでに引いたおみくじの履歴を表示します"
+        />
+      )}
+      {!guest && (
+        <Button
+          label={t("settings.openButton")}
+          onPress={() => router.push("/settings")}
+          variant="secondaryQuiet"
+          style={{ paddingHorizontal: 14 }}
+          accessibilityLabel={t("settings.openButton")}
+          accessibilityHint="アプリの設定画面を開きます"
+        />
+      )}
     </View>
   );
 
@@ -109,7 +129,7 @@ export default function OmikujiApp() {
   return (
     <ExperienceScreenTemplate
       topBar={header}
-      bottomLeftAction={appState === "IDLE" && !guest ? historyAction : undefined}
+      bottomLeftAction={appState === "IDLE" ? historyAction : undefined}
       bottomRightAction={
         appState === "IDLE" ? (
           <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
@@ -172,6 +192,7 @@ export default function OmikujiApp() {
         ) : appState === "RESULT" && fortune ? (
           <ResultPattern
             guest={guest}
+            theme={guest ? (temporary?.theme ?? null) : null}
             fortune={fortune}
             onReset={handleReset}
             reducedMotion={reducedMotion}
@@ -186,10 +207,13 @@ export default function OmikujiApp() {
           onDraw={handleShakeStart}
           onShowResult={handleResultView}
           guest={guest}
+          themeSelection={Platform.OS === "web" ? themeSelection : undefined}
+          onThemeChange={Platform.OS === "web" ? setThemeSelection : undefined}
           onSwitchMode={
             Platform.OS === "web"
               ? () => {
                   clearTemporary();
+                  if (!guest) setThemeSelection("random");
                   setGuest(!guest);
                 }
               : undefined

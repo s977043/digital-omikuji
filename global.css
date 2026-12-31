@@ -1,3 +1,11 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Safari/Chrome mobile browser chrome changes the visual viewport. */
+@supports not (height: 100dvh) {
+  [data-testid="experience-viewport"] {
+    height: 100vh !important;
+    max-height: 100vh !important;
+  }
+}

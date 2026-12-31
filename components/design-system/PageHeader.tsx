@@ -67,7 +67,9 @@ export function PageHeader({
             </View>
           )}
           <View style={{ flexShrink: 1, paddingLeft: 2 }}>
-            <Text style={titleStyle}>{title}</Text>
+            <Text style={titleStyle} accessibilityRole="header">
+              {title}
+            </Text>
             {subtitle ? (
               <Text style={{ color: subtitleColor, marginTop: 8, fontSize: 14 }}>{subtitle}</Text>
             ) : null}

@@ -20,7 +20,7 @@ test("未年の初福：交代すると結果が消え、今日の一枚と履�
   await expect(button("結果をもう一度見る")).toBeVisible();
   const before = await saved();
   expect(before.every(Boolean)).toBe(true);
-  await button("保存しないモードへ").click();
+  await page.getByRole("button", { name: /保存しないモードへ/ }).click();
   await button("音声をオンにする").click();
   await expect(button("音声をオフにする")).toBeVisible();
   await button("音声をオフにする").click();

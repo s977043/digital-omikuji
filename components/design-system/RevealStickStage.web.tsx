@@ -22,7 +22,9 @@ export function RevealStickStage({
         placeItems: "center",
         alignContent: "center",
         gap: 8,
-        padding: "12px",
+        padding: "12px 12px max(12px, env(safe-area-inset-bottom))",
+        boxSizing: "border-box",
+        overflowY: "auto",
         background: "radial-gradient(ellipse at 45% 35%,#74523c,#35261d 62%,#201c18)",
       }}
     >
@@ -49,7 +51,7 @@ export function RevealStickStage({
         role="img"
         aria-label="筒からおみくじが出てきます"
         viewBox="0 0 360 490"
-        style={{ width: "min(96%,420px)", height: "min(58vh,400px)" }}
+        style={{ width: "min(96%,420px)", height: "min(58dvh,400px)" }}
       >
         <defs>
           <linearGradient id="lacquer">

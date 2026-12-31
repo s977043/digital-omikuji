@@ -12,6 +12,8 @@ import { COMPACT_HEIGHT_BREAKPOINT } from "../../constants/layout";
 
 type WebStyle = ViewStyle & {
   minHeight?: number | string;
+  height?: number | string;
+  maxHeight?: number | string;
 };
 
 const WEB_FOCUSABLE_SELECTOR = [
@@ -136,22 +138,33 @@ export function ExperienceScreenTemplate({
 
   return (
     <View
-      className="flex-1"
+      className={Platform.OS === "web" ? undefined : "flex-1"}
+      testID="experience-viewport"
       style={{
         flex: 1,
         backgroundColor: canvasColor,
-        ...(Platform.OS === "web" ? ({ minHeight: "100vh" } as WebStyle) : {}),
+        ...(Platform.OS === "web"
+          ? ({
+              flex: undefined,
+              flexGrow: 0,
+              flexShrink: 0,
+              height: "100dvh",
+              minHeight: 0,
+              maxHeight: "100dvh",
+            } as WebStyle)
+          : {}),
       }}
     >
       <ImageBackground
         source={require("../../assets/shrine_background.webp")}
-        style={{ flex: 1 }}
+        style={{ flex: 1, minHeight: 0 }}
         imageStyle={Platform.OS === "web" ? { width: "100%", height: "100%" } : undefined}
         resizeMode="cover"
       >
         <View
           style={{
             flex: 1,
+            minHeight: 0,
             backgroundColor: sceneOverlay.backgroundColor,
             ...(Platform.OS === "web"
               ? {
@@ -181,6 +194,7 @@ export function ExperienceScreenTemplate({
           <ScrollView
             style={{
               flex: 1,
+              minHeight: 0,
               ...(Platform.OS === "web" ? { pointerEvents: backgroundPointerEvents } : {}),
             }}
             contentContainerStyle={{
