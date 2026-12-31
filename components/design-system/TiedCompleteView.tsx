@@ -5,6 +5,7 @@ import { Button } from "./Button";
 import { getStringToken } from "../../design-system";
 
 interface TiedCompleteViewProps {
+  reducedMotion?: boolean;
   onClose: () => void;
 }
 

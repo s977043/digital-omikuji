@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { useCallback, useEffect, useState } from "react";
 import { soundManager } from "../utils/SoundManager";
 
@@ -7,10 +8,11 @@ const SOUNDS_TO_LOAD = [
 ];
 
 export function useSoundEffects() {
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(Platform.OS === "web");
 
   useEffect(() => {
     async function initSounds() {
+      if (Platform.OS === "web") await soundManager.setMute(true);
       await soundManager.initialize();
       for (const sound of SOUNDS_TO_LOAD) {
         try {

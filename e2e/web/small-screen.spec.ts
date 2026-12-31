@@ -18,7 +18,7 @@ for (const viewport of [
     await expect(draw).toBeVisible();
     await expect(draw).toBeInViewport({ ratio: 1 });
     await page.evaluate(() => document.fonts.ready);
-    const heading = page.getByText(/静かに息を整えて/);
+    const heading = page.getByText("今日の一枚", { exact: true });
     await expect(heading).toBeVisible();
     expect(
       await heading.evaluate(
@@ -26,7 +26,7 @@ for (const viewport of [
           element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight)
       )
     ).toBeLessThanOrEqual(2.01);
-    await expect(heading).toHaveText("静かに息を整えて\n今日のおみくじを");
+    await expect(heading).toHaveText("今日の一枚");
     await noHorizontalOverflow();
     await testInfo.attach("initial-screen", {
       body: await page.screenshot(),
@@ -34,6 +34,7 @@ for (const viewport of [
     });
     await draw.scrollIntoViewIfNeeded();
     await draw.click();
+    await page.getByRole("button", { name: "おみくじを開く", exact: true }).click();
     const result = page.getByRole("dialog", { name: "おみくじ結果" });
     await expect(result).toBeVisible({ timeout: 20000 });
     await expect(result).toHaveAttribute("aria-modal", "true");

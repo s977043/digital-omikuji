@@ -1,13 +1,24 @@
+import { Platform } from "react-native";
+import { WEB_OPEN_DURATION, WEB_RISE_DURATION } from "../constants/ritualTiming";
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import * as Haptics from "expo-haptics";
 import { triggerHaptic } from "../utils/haptics";
 
-export type AppState = "IDLE" | "SHAKING" | "DRAWING" | "REVEALING" | "RESULT";
+export type AppState =
+  | "IDLE"
+  | "SHAKING"
+  | "DRAWING"
+  | "REVEALING"
+  | "AWAITING_OPEN"
+  | "OPENING"
+  | "RESULT";
 
 type AppAction =
   | { type: "START_SHAKE" }
   | { type: "START_DRAWING" }
   | { type: "START_REVEALING" }
+  | { type: "READY_TO_OPEN" }
+  | { type: "OPEN_FORTUNE" }
   | { type: "SHOW_RESULT" }
   | { type: "SHOW_STORED_RESULT" }
   | { type: "RESET" };
@@ -20,8 +31,12 @@ function appStateReducer(state: AppState, action: AppAction): AppState {
       return state === "SHAKING" ? "DRAWING" : state;
     case "START_REVEALING":
       return state === "DRAWING" ? "REVEALING" : state;
+    case "READY_TO_OPEN":
+      return state === "REVEALING" ? "AWAITING_OPEN" : state;
+    case "OPEN_FORTUNE":
+      return state === "AWAITING_OPEN" ? "OPENING" : state;
     case "SHOW_RESULT":
-      return state === "REVEALING" ? "RESULT" : state;
+      return state === "REVEALING" || state === "OPENING" ? "RESULT" : state;
     case "SHOW_STORED_RESULT":
       return state === "IDLE" ? "RESULT" : state;
     case "RESET":
@@ -61,8 +76,18 @@ export function useAppStateMachine({
   // useReducer の state 反映は非同期のため、appState ガードだけでは不十分。
   const shakeStartedRef = useRef(false);
 
-  const drawingDuration = reducedMotion ? REDUCED_DRAWING_DURATION_MS : DRAWING_DURATION_MS;
-  const revealingDuration = reducedMotion ? REDUCED_REVEALING_DURATION_MS : REVEALING_DURATION_MS;
+  const web = Platform.OS === "web";
+  const drawingDuration = reducedMotion
+    ? REDUCED_DRAWING_DURATION_MS
+    : web
+      ? 1800
+      : DRAWING_DURATION_MS;
+  const revealingDuration = reducedMotion
+    ? REDUCED_REVEALING_DURATION_MS
+    : web
+      ? WEB_RISE_DURATION
+      : REVEALING_DURATION_MS;
+  const openingDuration = reducedMotion ? REDUCED_REVEALING_DURATION_MS : WEB_OPEN_DURATION;
 
   // --- Actions ---
 
@@ -80,6 +105,10 @@ export function useAppStateMachine({
     dispatch({ type: "START_SHAKE" });
     playSound("shake");
   }, [appState, hasDrawnToday, playSound, reducedMotion]);
+
+  const handleOpen = useCallback(() => {
+    dispatch({ type: "OPEN_FORTUNE" });
+  }, []);
 
   const handleResultView = useCallback(() => {
     if (hasFortune) {
@@ -153,23 +182,38 @@ export function useAppStateMachine({
     return () => clearTimeout(timer);
   }, [appState, drawingDuration]);
 
-  // REVEALING → RESULT (auto-advance)
+  // Web は出現完了後に停止し、明示的な開封操作を待つ。
   useEffect(() => {
     if (appState !== "REVEALING") return;
 
     const timer = setTimeout(() => {
-      dispatch({ type: "SHOW_RESULT" });
-      triggerHaptic({ type: "impact", style: Haptics.ImpactFeedbackStyle.Heavy }, true);
-      playSound("result");
+      if (web) {
+        dispatch({ type: "READY_TO_OPEN" });
+      } else {
+        dispatch({ type: "SHOW_RESULT" });
+        triggerHaptic({ type: "impact", style: Haptics.ImpactFeedbackStyle.Heavy }, true);
+        playSound("result");
+      }
     }, revealingDuration);
 
     return () => clearTimeout(timer);
-  }, [appState, playSound, revealingDuration]);
+  }, [appState, playSound, revealingDuration, web]);
+
+  // OPENING → RESULT: 開封ボタンによる遷移後だけ発火する。
+  useEffect(() => {
+    if (appState !== "OPENING") return;
+    const timer = setTimeout(() => {
+      dispatch({ type: "SHOW_RESULT" });
+      playSound("result");
+    }, openingDuration);
+    return () => clearTimeout(timer);
+  }, [appState, openingDuration, playSound]);
 
   return {
     appState,
     handleShakeStart,
     handleResultView,
+    handleOpen,
     handleReset,
   };
 }

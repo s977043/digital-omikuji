@@ -233,6 +233,25 @@ describe("executeShare", () => {
         expect(clickSpy).not.toHaveBeenCalled();
       });
 
+      it("downloads the dedicated image when Safari rejects delayed sharing", async () => {
+        navigatorMock.share = jest
+          .fn()
+          .mockRejectedValue(new DOMException("activation", "NotAllowedError"));
+        navigatorMock.canShare = jest.fn().mockReturnValue(true);
+        const onFailure = jest.fn();
+        await executeShare({ shareText: "text", filename: "hatsufuku-ebisu.png", onFailure });
+        expect(linkEl.download).toBe("hatsufuku-ebisu.png");
+        expect(clickSpy).toHaveBeenCalledTimes(1);
+        expect(onFailure).not.toHaveBeenCalled();
+      });
+
+      it("notifies the result view when capture fails", async () => {
+        captureSpy.mockRejectedValueOnce(new Error("capture failed"));
+        const onFailure = jest.fn();
+        await executeShare({ shareText: "text", onFailure });
+        expect(onFailure).toHaveBeenCalledTimes(1);
+      });
+
       it("logs a warning through reportSilentError when share throws non-Abort error", async () => {
         navigatorMock.share = jest.fn().mockRejectedValue(new Error("NotAllowed"));
         navigatorMock.canShare = jest.fn().mockReturnValue(true);

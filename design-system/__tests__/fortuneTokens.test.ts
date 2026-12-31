@@ -1,5 +1,5 @@
 import { FortuneLevel } from "../../types/omikuji";
-import { getFortuneLevelColor } from "../fortuneTokens";
+import { getFortuneLevelColor, getPaperFortuneLevelColor } from "../fortuneTokens";
 import * as designSystem from "../index";
 
 describe("getFortuneLevelColor", () => {
@@ -43,4 +43,22 @@ describe("getFortuneLevelColor", () => {
     const daikyo = getFortuneLevelColor("daikyo");
     expect(daikichi).not.toBe(daikyo);
   });
+});
+
+describe("paper fortune ink contrast", () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  it.each<FortuneLevel>(["daikichi", "chukichi", "shokichi", "kichi", "suekichi", "kyo", "daikyo"])(
+    "%s title has at least 4.5:1 contrast against the darkest paper tone",
+    (level) => {
+      const ratio =
+        (luminance("#f3e8d3") + 0.05) / (luminance(getPaperFortuneLevelColor(level)) + 0.05);
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+    }
+  );
 });

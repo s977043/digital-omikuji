@@ -18,6 +18,7 @@ test.describe("Digital Omikuji Web", () => {
     await expect(page.getByText(/シェイクでもタップでも/)).toHaveCount(0);
     await page.getByRole("button", { name: "おみくじを引く", exact: true }).click();
 
+    await page.getByRole("button", { name: "おみくじを開く", exact: true }).click();
     const result = page.getByRole("dialog", { name: "おみくじ結果", exact: true });
     await expect(result).toBeVisible({ timeout: 20000 });
     const resultText = await result.innerText();
@@ -38,7 +39,7 @@ test.describe("Digital Omikuji Web", () => {
   test("should display title and draw button", async ({ page }) => {
     await gotoRoute(page, "/");
 
-    await expect(page.getByText(/デジタルおみくじ/).first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/新春おみくじ/).first()).toBeVisible({ timeout: 10000 });
     await expect(page.getByRole("button", { name: "おみくじを引く" })).toBeVisible({
       timeout: 10000,
     });
@@ -55,6 +56,9 @@ test.describe("Digital Omikuji Web", () => {
     await drawButton.click();
 
     await expect(page.getByText("念を込めて...")).toBeVisible({ timeout: 10000 });
+    await page
+      .getByRole("button", { name: "おみくじを開く", exact: true })
+      .click({ timeout: 15000 });
 
     await expect(page.getByText(/大吉|中吉|小吉|末吉|凶|吉/).first()).toBeVisible({
       timeout: 15000,
@@ -68,7 +72,10 @@ test.describe("Digital Omikuji Web", () => {
     await expect(drawButton).toBeVisible({ timeout: 15000 });
     await drawButton.click();
 
-    // Wait for the result overlay (the only one with user-actionable focusables)
+    await page
+      .getByRole("button", { name: "おみくじを開く", exact: true })
+      .click({ timeout: 15000 });
+    // Wait for the result overlay
     await expect(page.getByText(/大吉|中吉|小吉|末吉|凶|吉/).first()).toBeVisible({
       timeout: 20000,
     });
@@ -86,7 +93,7 @@ test.describe("Digital Omikuji Web", () => {
     await expect(page.getByText("運勢手帳")).toBeVisible({ timeout: 10000 });
     await page.getByRole("button", { name: "← 戻る" }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByText("新春デジタルおみくじ", { exact: true })).toBeVisible({
+    await expect(page.getByText("新春おみくじ", { exact: true })).toBeVisible({
       timeout: 10000,
     });
   });
@@ -99,7 +106,7 @@ test.describe("Digital Omikuji Web", () => {
     });
     await page.getByRole("button", { name: "← 戻る" }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByText("新春デジタルおみくじ", { exact: true })).toBeVisible({
+    await expect(page.getByText("新春おみくじ", { exact: true })).toBeVisible({
       timeout: 10000,
     });
   });
@@ -157,6 +164,7 @@ test("reduced motion preference survives reload and can be turned off", async ({
 test("cancelling history deletion preserves the saved fortune after reload", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "おみくじを引く", exact: true }).click();
+  await page.getByRole("button", { name: "おみくじを開く", exact: true }).click();
   const result = page.getByRole("dialog", { name: "おみくじ結果", exact: true });
   await expect(result).toBeVisible({ timeout: 20000 });
   await result.getByRole("button", { name: "持ち帰る", exact: true }).click();
@@ -191,6 +199,7 @@ test("cancelling history deletion preserves the saved fortune after reload", asy
 test("rapid double activation saves one fortune and revisits the same result", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "おみくじを引く", exact: true }).dblclick();
+  await page.getByRole("button", { name: "おみくじを開く", exact: true }).click();
   const result = page.getByRole("dialog", { name: "おみくじ結果", exact: true });
   await expect(result).toBeVisible({ timeout: 20000 });
   const resultText = await result.innerText();

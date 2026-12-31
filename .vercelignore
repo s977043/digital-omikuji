@@ -24,7 +24,11 @@ Dockerfile
 compose.yaml
 
 # Documentation (not needed for deployment)
-docs
+# Keep the runtime design tokens imported by design-system/index.ts
+docs/*
+!docs/design-system/
+docs/design-system/*
+!docs/design-system/tokens/
 README.md
 LICENSE
 AGENTS.md

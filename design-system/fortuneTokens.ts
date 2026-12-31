@@ -31,3 +31,18 @@ const FORTUNE_LEVEL_TOKEN_PATHS: Record<FortuneLevel, string> = {
 export function getFortuneLevelColor(level: FortuneLevel): string {
   return getStringToken(FORTUNE_LEVEL_TOKEN_PATHS[level]);
 }
+
+// Paper has a light background; retain traditional rank hues in darker ink.
+const PAPER_FORTUNE_COLORS: Record<FortuneLevel, string> = {
+  daikichi: "#8b291e",
+  chukichi: "#8a4112",
+  shokichi: "#31643d",
+  kichi: "#344f78",
+  suekichi: "#63447c",
+  kyo: "#53504d",
+  daikyo: "#314b47",
+};
+
+export function getPaperFortuneLevelColor(level: FortuneLevel): string {
+  return PAPER_FORTUNE_COLORS[level];
+}

@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { renderHook, act } from "@testing-library/react-native";
 import { useAppStateMachine } from "../useAppStateMachine";
 
@@ -254,5 +255,40 @@ describe("useAppStateMachine", () => {
     // Reduced revealing duration: 350ms
     act(() => jest.advanceTimersByTime(350));
     expect(result.current.appState).toBe("RESULT");
+  });
+});
+
+describe("Webの明示的な開封", () => {
+  it("待ち続けても結果を表示せず、開封後にのみ結果と音を1回発行する", async () => {
+    const original = Platform.OS;
+    (Platform as { OS: string }).OS = "web";
+    jest.useFakeTimers();
+    try {
+      const opts = defaultOptions();
+      const { result, unmount } = renderHook(() => useAppStateMachine(opts));
+      await act(async () => result.current.handleShakeStart());
+      await act(async () => jest.advanceTimersByTime(1500));
+      act(() => jest.advanceTimersByTime(1800));
+      act(() => result.current.handleOpen());
+      expect(result.current.appState).toBe("REVEALING");
+      act(() => jest.advanceTimersByTime(3100));
+      expect(result.current.appState).toBe("AWAITING_OPEN");
+      act(() => jest.advanceTimersByTime(120000));
+      expect(result.current.appState).toBe("AWAITING_OPEN");
+      expect(opts.playSound).not.toHaveBeenCalledWith("result");
+      act(() => {
+        result.current.handleOpen();
+        result.current.handleOpen();
+      });
+      expect(result.current.appState).toBe("OPENING");
+      act(() => jest.advanceTimersByTime(1900));
+      expect(result.current.appState).toBe("RESULT");
+      expect(opts.drawFortune).toHaveBeenCalledTimes(1);
+      expect(opts.playSound.mock.calls.filter(([key]) => key === "result")).toHaveLength(1);
+      unmount();
+    } finally {
+      (Platform as { OS: string }).OS = original;
+      jest.useRealTimers();
+    }
   });
 });

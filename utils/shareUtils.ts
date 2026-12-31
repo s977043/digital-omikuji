@@ -18,6 +18,8 @@ export interface ExecuteShareOptions {
   webCardSelector?: string;
   shareTitle?: string;
   backgroundColor?: string;
+  filename?: string;
+  onFailure?: () => void;
 }
 
 const DEFAULT_WEB_CARD_SELECTOR = '[data-testid="share-card"], [testID="share-card"]';
@@ -52,13 +54,16 @@ export async function executeShare(options: ExecuteShareOptions): Promise<void> 
     webCardSelector = DEFAULT_WEB_CARD_SELECTOR,
     shareTitle,
     backgroundColor,
+    filename = "omikuji.png",
+    onFailure,
   } = options;
 
   try {
     if (Platform.OS === "web") {
       // Web では Share.share (React Native API) が使えないため、
       // tryWebShare のみで完結する。失敗してもネイティブにフォールバックしない。
-      await tryWebShare(shareText, webCardSelector, shareTitle, backgroundColor);
+      if (!(await tryWebShare(shareText, webCardSelector, shareTitle, backgroundColor, filename)))
+        onFailure?.();
       return;
     }
 
@@ -74,6 +79,7 @@ export async function executeShare(options: ExecuteShareOptions): Promise<void> 
       }
     );
   } catch (error) {
+    onFailure?.();
     reportSilentError("Sharing failed", error, {
       source: "shareUtils",
       operation: "executeShare",
@@ -92,7 +98,8 @@ async function tryWebShare(
   shareText: string,
   webCardSelector: string,
   shareTitle: string | undefined,
-  backgroundColor: string | undefined
+  backgroundColor: string | undefined,
+  filename: string
 ): Promise<boolean> {
   try {
     // 要素を先にチェックすることで、対象が存在しない/document が無い場合は
@@ -104,19 +111,30 @@ async function tryWebShare(
 
     const response = await fetch(dataUrl);
     const blob = await response.blob();
-    const file = new File([blob], "omikuji.png", { type: "image/png" });
+    const file = new File([blob], filename, { type: "image/png" });
 
-    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({
-        files: [file],
-        ...(shareTitle ? { title: shareTitle } : {}),
-        text: shareText,
-      });
-    } else {
+    const downloadImage = () => {
       const link = document.createElement("a");
-      link.download = "omikuji.png";
+      link.download = filename;
       link.href = dataUrl;
       link.click();
+    };
+
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          ...(shareTitle ? { title: shareTitle } : {}),
+          text: shareText,
+        });
+      } catch (error) {
+        // Safari can lose transient user activation while the PNG is rendered.
+        // Offer the same PNG through the existing download path; never auto-post.
+        if (error instanceof DOMException && error.name === "NotAllowedError") downloadImage();
+        else throw error;
+      }
+    } else {
+      downloadImage();
     }
     return true;
   } catch (webShareError) {

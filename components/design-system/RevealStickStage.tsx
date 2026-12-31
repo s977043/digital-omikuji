@@ -5,6 +5,8 @@ import { getStringToken } from "../../design-system";
 
 interface RevealStickStageProps {
   reducedMotion?: boolean;
+  phase?: "rising" | "ready" | "opening";
+  onOpen?: () => void;
 }
 
 export function RevealStickStage({ reducedMotion = false }: RevealStickStageProps) {

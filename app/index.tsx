@@ -1,5 +1,5 @@
 import React from "react";
-import { Text, useWindowDimensions, View } from "react-native";
+import { Platform, Text, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Constants from "expo-constants";
 import { router } from "expo-router";
@@ -21,31 +21,54 @@ import { Button } from "../components/design-system/Button";
 import { MuteToggle } from "../components/design-system/MuteToggle";
 import { PageHeader } from "../components/design-system/PageHeader";
 import { getStringToken } from "../design-system";
+import { drawGuestResult, GuestResult } from "../domain/sevenGods";
+import { DeityResultPattern } from "../components/patterns/DeityResultPattern";
+import { ThemeSelection } from "../domain/fortuneThemes";
 
 const SHAKE_THRESHOLD = 1.8;
 
 export default function OmikujiApp() {
   const { t } = useTranslation();
   const { height: viewportHeight } = useWindowDimensions();
-  const { fortune, drawFortune, resetFortune, hasDrawnToday } = useOmikujiLogic();
+  const daily = useOmikujiLogic();
+  const [guest, setGuest] = React.useState(false);
+  const [themeSelection, setThemeSelection] = React.useState<ThemeSelection>("random");
+  const [temporary, setTemporary] = React.useState<GuestResult | null>(null);
+  const drawTemporary = React.useCallback(async () => {
+    const result = drawGuestResult(themeSelection);
+    setTemporary(result);
+    return result;
+  }, [themeSelection]);
+  const clearTemporary = React.useCallback(() => setTemporary(null), []);
+  const fortune = guest
+    ? temporary?.kind === "fortune"
+      ? temporary.fortune
+      : null
+    : daily.fortune;
+  const deity = guest && temporary?.kind === "deity" ? temporary.deity : null;
+  const hasDrawnToday = !guest && daily.hasDrawnToday;
   const osReducedMotion = useReducedMotion();
   const { settings: appSettings } = useAppSettings();
-  const reducedMotion = osReducedMotion || appSettings.forceReducedMotion;
+  const [shortRitual, setShortRitual] = React.useState(false);
+  const reducedMotion = osReducedMotion || appSettings.forceReducedMotion || shortRitual;
   const { isMuted, toggleMute, playSound } = useSoundEffects();
 
-  const { appState, handleShakeStart, handleResultView, handleReset } = useAppStateMachine({
-    reducedMotion,
-    drawFortune,
-    resetFortune,
-    playSound,
-    hasDrawnToday,
-    hasFortune: fortune !== null,
-  });
+  const { appState, handleShakeStart, handleResultView, handleReset, handleOpen } =
+    useAppStateMachine({
+      reducedMotion,
+      drawFortune: guest ? drawTemporary : daily.drawFortune,
+      resetFortune: guest ? clearTemporary : daily.resetFortune,
+      playSound,
+      hasDrawnToday,
+      hasFortune: fortune !== null || deity !== null,
+    });
 
   const appVariant =
     Constants.expoConfig?.extra?.appVariant ?? (__DEV__ ? "development" : "production");
-  const showDebug = appVariant === "development";
-  const isCompactLayout = viewportHeight < COMPACT_HEIGHT_BREAKPOINT;
+  const showDebug = __DEV__ && appVariant === "development";
+  const [mounted, setMounted] = React.useState(Platform.OS !== "web");
+  React.useEffect(() => setMounted(true), []);
+  const isCompactLayout = !mounted || viewportHeight < COMPACT_HEIGHT_BREAKPOINT;
 
   useShakeDetection({
     enabled: appState === "IDLE" && !hasDrawnToday && appSettings.shakeEnabled,
@@ -55,29 +78,45 @@ export default function OmikujiApp() {
 
   const header = (
     <PageHeader
-      title="新春デジタルおみくじ"
-      subtitle="静かに引き、丁寧に受け取るための一枚"
+      title="新春おみくじ"
+      subtitle={guest ? "初福 2027　保存なし" : "初福 2027　未年"}
       tone="experience"
-      leadingAction={<MuteToggle isMuted={isMuted} onToggle={toggleMute} />}
+      trailingAction={
+        Platform.OS === "web" && appState === "IDLE" ? (
+          <Button
+            label="ヘルプ"
+            onPress={() => router.push("/help")}
+            variant="textLink"
+            textStyle={{ color: "#fff4dc", fontSize: 14 }}
+            style={{ minHeight: 44, paddingHorizontal: 8 }}
+          />
+        ) : undefined
+      }
     />
   );
 
   const historyAction = (
-    <View className="flex-row gap-2">
-      <Button
-        label="履歴"
-        onPress={() => router.push("/history")}
-        variant="secondaryQuiet"
-        accessibilityLabel="履歴を見る"
-        accessibilityHint="これまでに引いたおみくじの履歴を表示します"
-      />
-      <Button
-        label={t("settings.openButton")}
-        onPress={() => router.push("/settings")}
-        variant="secondaryQuiet"
-        accessibilityLabel={t("settings.openButton")}
-        accessibilityHint="アプリの設定画面を開きます"
-      />
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      {!guest && (
+        <Button
+          label="履歴"
+          onPress={() => router.push("/history")}
+          variant="secondaryQuiet"
+          style={{ paddingHorizontal: 14 }}
+          accessibilityLabel="履歴を見る"
+          accessibilityHint="これまでに引いたおみくじの履歴を表示します"
+        />
+      )}
+      {!guest && (
+        <Button
+          label={t("settings.openButton")}
+          onPress={() => router.push("/settings")}
+          variant="secondaryQuiet"
+          style={{ paddingHorizontal: 14 }}
+          accessibilityLabel={t("settings.openButton")}
+          accessibilityHint="アプリの設定画面を開きます"
+        />
+      )}
     </View>
   );
 
@@ -94,7 +133,24 @@ export default function OmikujiApp() {
     <ExperienceScreenTemplate
       topBar={header}
       bottomLeftAction={appState === "IDLE" ? historyAction : undefined}
-      bottomRightAction={appState === "IDLE" ? debugAction : undefined}
+      bottomRightAction={
+        appState === "IDLE" ? (
+          <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+            {debugAction}
+            {Platform.OS === "web" && !osReducedMotion && !appSettings.forceReducedMotion && (
+              <Button
+                label={shortRitual ? "演出：短め" : "演出：通常"}
+                accessibilityLabel={shortRitual ? "演出を通常に戻す" : "演出を短く"}
+                onPress={() => setShortRitual((value) => !value)}
+                variant="textLink"
+                textStyle={{ color: "#fff4dc" }}
+                style={{ minHeight: 44, paddingHorizontal: 8 }}
+              />
+            )}
+            <MuteToggle isMuted={isMuted} onToggle={toggleMute} />
+          </View>
+        ) : undefined
+      }
       footer={
         appState === "IDLE" && !isCompactLayout ? (
           <View style={{ alignItems: "center", gap: 4 }}>
@@ -111,31 +167,63 @@ export default function OmikujiApp() {
           </View>
         ) : undefined
       }
+      focusOverlayContainer={appState === "RESULT"}
       overlayLabel={
         appState === "DRAWING"
           ? "運命を紐解いています"
           : appState === "REVEALING"
-            ? "おみくじを開いています"
-            : appState === "RESULT" && fortune
-              ? "おみくじ結果"
-              : undefined
+            ? "おみくじが出てきます"
+            : appState === "AWAITING_OPEN"
+              ? "おみくじを開く"
+              : appState === "OPENING"
+                ? "おみくじを開いています"
+                : appState === "RESULT" && (fortune || deity)
+                  ? "おみくじ結果"
+                  : undefined
       }
       overlay={
         appState === "DRAWING" ? (
           <RitualProgressOverlay reducedMotion={reducedMotion} />
-        ) : appState === "REVEALING" ? (
-          <RevealStickStage reducedMotion={reducedMotion} />
+        ) : appState === "REVEALING" || appState === "AWAITING_OPEN" || appState === "OPENING" ? (
+          <RevealStickStage
+            reducedMotion={reducedMotion}
+            phase={
+              appState === "OPENING" ? "opening" : appState === "AWAITING_OPEN" ? "ready" : "rising"
+            }
+            onOpen={handleOpen}
+          />
+        ) : appState === "RESULT" && deity ? (
+          <DeityResultPattern deity={deity} onReset={handleReset} reducedMotion={reducedMotion} />
         ) : appState === "RESULT" && fortune ? (
-          <ResultPattern fortune={fortune} onReset={handleReset} reducedMotion={reducedMotion} />
+          <ResultPattern
+            guest={guest}
+            theme={guest && temporary?.kind === "fortune" ? temporary.theme : null}
+            fortune={fortune}
+            onReset={handleReset}
+            reducedMotion={reducedMotion}
+          />
         ) : null
       }
     >
       {appState === "IDLE" ? (
         <IdleRitualPattern
+          webShake={Platform.OS === "web" && appSettings.shakeEnabled}
           hasDrawnToday={hasDrawnToday}
           shakeEnabled={appSettings.shakeEnabled}
           onDraw={handleShakeStart}
           onShowResult={handleResultView}
+          guest={guest}
+          themeSelection={Platform.OS === "web" ? themeSelection : undefined}
+          onThemeChange={Platform.OS === "web" ? setThemeSelection : undefined}
+          onSwitchMode={
+            Platform.OS === "web"
+              ? () => {
+                  clearTemporary();
+                  if (!guest) setThemeSelection("random");
+                  setGuest(!guest);
+                }
+              : undefined
+          }
         />
       ) : null}
 

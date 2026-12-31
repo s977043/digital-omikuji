@@ -12,6 +12,8 @@ import { COMPACT_HEIGHT_BREAKPOINT } from "../../constants/layout";
 
 type WebStyle = ViewStyle & {
   minHeight?: number | string;
+  height?: number | string;
+  maxHeight?: number | string;
 };
 
 const WEB_FOCUSABLE_SELECTOR = [
@@ -39,6 +41,7 @@ interface ExperienceScreenTemplateProps {
   footer?: React.ReactNode;
   overlay?: React.ReactNode;
   overlayLabel?: string;
+  focusOverlayContainer?: boolean;
   children: React.ReactNode;
 }
 
@@ -49,6 +52,7 @@ export function ExperienceScreenTemplate({
   footer,
   overlay,
   overlayLabel,
+  focusOverlayContainer = false,
   children,
 }: ExperienceScreenTemplateProps) {
   const { height } = useWindowDimensions();
@@ -83,8 +87,10 @@ export function ExperienceScreenTemplate({
 
     const focusInitialElement = window.setTimeout(() => {
       const focusableElements = getWebFocusableElements(overlayElement);
-      const initialTarget = focusableElements[0] ?? overlayElement;
-      initialTarget.focus();
+      const initialTarget = focusOverlayContainer
+        ? overlayElement
+        : (focusableElements[0] ?? overlayElement);
+      initialTarget.focus({ preventScroll: focusOverlayContainer });
     }, 0);
 
     const trapFocus = (event: KeyboardEvent) => {
@@ -128,27 +134,44 @@ export function ExperienceScreenTemplate({
         previouslyFocusedElement.focus();
       }
     };
-  }, [isOverlayActive, overlayLabel]);
+  }, [isOverlayActive, overlayLabel, focusOverlayContainer]);
 
   return (
     <View
-      className="flex-1"
+      className={Platform.OS === "web" ? undefined : "flex-1"}
+      testID="experience-viewport"
       style={{
         flex: 1,
         backgroundColor: canvasColor,
-        ...(Platform.OS === "web" ? ({ minHeight: "100vh" } as WebStyle) : {}),
+        ...(Platform.OS === "web"
+          ? ({
+              flex: undefined,
+              flexGrow: 0,
+              flexShrink: 0,
+              height: "100dvh",
+              minHeight: 0,
+              maxHeight: "100dvh",
+            } as WebStyle)
+          : {}),
       }}
     >
       <ImageBackground
         source={require("../../assets/shrine_background.webp")}
-        style={{ flex: 1 }}
+        style={{ flex: 1, minHeight: 0 }}
         imageStyle={Platform.OS === "web" ? { width: "100%", height: "100%" } : undefined}
         resizeMode="cover"
       >
         <View
           style={{
             flex: 1,
+            minHeight: 0,
             backgroundColor: sceneOverlay.backgroundColor,
+            ...(Platform.OS === "web"
+              ? {
+                  backgroundImage:
+                    "linear-gradient(180deg, rgba(43,12,24,0.28), transparent 30%, rgba(26,8,17,0.52) 64%, rgba(19,9,22,0.7))",
+                }
+              : {}),
             position: "relative",
           }}
         >
@@ -171,6 +194,7 @@ export function ExperienceScreenTemplate({
           <ScrollView
             style={{
               flex: 1,
+              minHeight: 0,
               ...(Platform.OS === "web" ? { pointerEvents: backgroundPointerEvents } : {}),
             }}
             contentContainerStyle={{
