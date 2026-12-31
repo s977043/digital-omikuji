@@ -124,7 +124,11 @@ export function IdleRitualPattern({
           style={{ width: "100%", maxWidth: 292, minHeight: 60 }}
         />
       ) : Platform.OS === "web" && webShake ? (
-        <WebShake key={`${guest}:${themeSelection ?? "classic"}`} onDraw={onDraw} />
+        <WebShake
+          key={`${guest}:${themeSelection ?? "classic"}`}
+          onDraw={onDraw}
+          compactPair={showThemes && isShortWeb}
+        />
       ) : (
         <>
           <Button

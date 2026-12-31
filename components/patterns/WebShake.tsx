@@ -6,7 +6,13 @@ import { Button } from "../design-system/Button";
 type MotionAPI = typeof DeviceMotionEvent & { requestPermission?: () => Promise<string> };
 type MotionState = "ready" | "pending" | "armed" | "failed";
 
-export function WebShake({ onDraw }: { onDraw: () => void }) {
+export function WebShake({
+  onDraw,
+  compactPair = false,
+}: {
+  onDraw: () => void;
+  compactPair?: boolean;
+}) {
   const [state, setState] = useState<MotionState>("ready");
   const [oneShake, setOneShake] = useState(false);
   const draw = useRef(onDraw);
@@ -115,13 +121,42 @@ export function WebShake({ onDraw }: { onDraw: () => void }) {
     };
   }, [state]);
 
-  const style = { width: "100%" as const, minHeight: 48 };
+  const compact = compactPair && supported;
+  const style = {
+    width: "100%" as const,
+    minHeight: 48,
+    ...(compact ? { paddingHorizontal: 6 } : {}),
+  };
+  // Do not expose a tappable server-rendered CTA that changes position during hydration.
+  if (!hydrated) return <View style={{ width: "100%", maxWidth: 292, minHeight: 60 }} />;
+  const shakeLabel =
+    state === "armed"
+      ? oneShake
+        ? "あと1回・中止"
+        : "軽く2回振ってください・中止"
+      : state === "pending"
+        ? "動きの許可を確認中"
+        : state === "failed"
+          ? "振って引く（再試行）"
+          : "振って引く（軽く2回）";
+  const shortShakeLabel =
+    state === "armed"
+      ? oneShake
+        ? "あと1回・中止"
+        : "軽く2回・中止"
+      : state === "pending"
+        ? "許可を確認中"
+        : state === "failed"
+          ? "振る（再試行）"
+          : "振って引く";
   const tap = (
     <Button
       label="タップして引く"
       variant={shakePrimary ? "secondaryQuiet" : "primaryRitual"}
-      style={{ ...style, minHeight: shakePrimary ? 48 : 60 }}
-      textStyle={shakePrimary ? { fontSize: 17 } : undefined}
+      style={{ ...style, minHeight: compact ? 52 : shakePrimary ? 48 : 60 }}
+      textStyle={
+        compact ? { fontSize: 14, letterSpacing: 0 } : shakePrimary ? { fontSize: 17 } : undefined
+      }
       onPress={tapDraw}
       accessibilityHint="振る操作や動きの許可なしで抽選を始めます"
     />
@@ -129,20 +164,14 @@ export function WebShake({ onDraw }: { onDraw: () => void }) {
   const shake = supported && (
     <Button
       variant={shakePrimary ? "primaryRitual" : "secondaryQuiet"}
-      style={{ ...style, minHeight: shakePrimary ? 60 : 48 }}
-      textStyle={{ fontSize: state === "armed" ? 17 : 18, letterSpacing: 0.5 }}
+      style={{ ...style, minHeight: compact ? 52 : shakePrimary ? 60 : 48 }}
+      textStyle={{
+        fontSize: compact ? 14 : state === "armed" ? 17 : 18,
+        letterSpacing: compact ? 0 : 0.5,
+      }}
       disabled={state === "pending"}
-      label={
-        state === "armed"
-          ? oneShake
-            ? "あと1回・中止"
-            : "軽く2回振ってください・中止"
-          : state === "pending"
-            ? "動きの許可を確認中"
-            : state === "failed"
-              ? "振って引く（再試行）"
-              : "振って引く（軽く2回）"
-      }
+      label={compact ? shortShakeLabel : shakeLabel}
+      accessibilityLabel={shakeLabel}
       accessibilityHint={
         state === "armed"
           ? "タップすると振る操作を中止します"
@@ -153,7 +182,16 @@ export function WebShake({ onDraw }: { onDraw: () => void }) {
   );
   return (
     <View style={{ alignItems: "center", width: "100%", maxWidth: 292, gap: 8 }}>
-      {shakePrimary ? shake : tap}
+      {compact ? (
+        <View style={{ flexDirection: "row", width: "100%", gap: 8, alignItems: "center" }}>
+          <View style={{ flex: 1 }}>{shakePrimary ? shake : tap}</View>
+          <View style={{ flex: 1 }}>{shakePrimary ? tap : shake}</View>
+        </View>
+      ) : shakePrimary ? (
+        shake
+      ) : (
+        tap
+      )}
       {supported && (
         <Text
           accessibilityLiveRegion="polite"
@@ -170,7 +208,7 @@ export function WebShake({ onDraw }: { onDraw: () => void }) {
                 : "押してから軽く2回。動きの許可が必要な場合があります。"}
         </Text>
       )}
-      {shakePrimary ? tap : shake}
+      {!compact && (shakePrimary ? tap : shake)}
     </View>
   );
 }
