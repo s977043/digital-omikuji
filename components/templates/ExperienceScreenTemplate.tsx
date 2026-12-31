@@ -39,6 +39,7 @@ interface ExperienceScreenTemplateProps {
   footer?: React.ReactNode;
   overlay?: React.ReactNode;
   overlayLabel?: string;
+  focusOverlayContainer?: boolean;
   children: React.ReactNode;
 }
 
@@ -49,6 +50,7 @@ export function ExperienceScreenTemplate({
   footer,
   overlay,
   overlayLabel,
+  focusOverlayContainer = false,
   children,
 }: ExperienceScreenTemplateProps) {
   const { height } = useWindowDimensions();
@@ -83,8 +85,10 @@ export function ExperienceScreenTemplate({
 
     const focusInitialElement = window.setTimeout(() => {
       const focusableElements = getWebFocusableElements(overlayElement);
-      const initialTarget = focusableElements[0] ?? overlayElement;
-      initialTarget.focus();
+      const initialTarget = focusOverlayContainer
+        ? overlayElement
+        : (focusableElements[0] ?? overlayElement);
+      initialTarget.focus({ preventScroll: focusOverlayContainer });
     }, 0);
 
     const trapFocus = (event: KeyboardEvent) => {
@@ -128,7 +132,7 @@ export function ExperienceScreenTemplate({
         previouslyFocusedElement.focus();
       }
     };
-  }, [isOverlayActive, overlayLabel]);
+  }, [isOverlayActive, overlayLabel, focusOverlayContainer]);
 
   return (
     <View

@@ -84,7 +84,7 @@ test("結んだ後に閉じても今日の結果を確認できる", async ({ pa
   await stick.evaluate(async (el) => {
     await Promise.all(el.getAnimations().map((a) => a.finished));
   });
-  await expect(page.getByRole("status").filter({ hasText: "今年の一枚が出ました" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "おみくじが出ました" })).toBeVisible();
   const open = page.getByRole("button", { name: "おみくじを開く", exact: true });
   await expect(open).toBeVisible();
   await page.waitForTimeout(7000);
@@ -142,4 +142,93 @@ test("動きを減らす設定でも開封の操作が必要", async ({ page }) 
   await expect(page.getByRole("button", { name: "持ち帰る", exact: true })).toHaveCount(0);
   await open.press("Enter");
   await expect(page.getByRole("button", { name: "持ち帰る", exact: true })).toBeVisible();
+});
+
+test("結果の本文は狭い画面でも読みやすく、操作に到達できる", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "おみくじを引く", exact: true }).click();
+  await page.getByRole("button", { name: "おみくじを開く", exact: true }).click();
+  const card = page.getByTestId("share-card");
+  await expect(card.getByRole("heading", { name: /運勢は/ })).toBeInViewport();
+  const body = card.getByTestId("fortune-detail-value").first();
+  await expect(body).toBeVisible();
+  const typography = await body.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return {
+      size: parseFloat(s.fontSize),
+      line: parseFloat(s.lineHeight),
+      font: s.fontFamily,
+      color: s.color,
+    };
+  });
+  expect(typography.size).toBeGreaterThanOrEqual(17);
+  expect(typography.line / typography.size).toBeGreaterThanOrEqual(1.5);
+  expect(typography.font).not.toMatch(/Shippori/);
+  expect(typography.color).toBe("rgb(41, 34, 28)");
+  await expect(card.getByText("結ぶ・持ち帰る、どちらを選んでも履歴は消えません。")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const last = card.getByTestId("fortune-detail-value").last();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport();
+  const explanation = card.getByText("結ぶ・持ち帰る、どちらを選んでも履歴は消えません。");
+  await explanation.scrollIntoViewIfNeeded();
+  await expect(explanation).toBeInViewport();
+  // No clipped content within the share target. Only the outer viewport may scroll.
+  const clipping = await card.evaluate((el) =>
+    [el, ...Array.from(el.querySelectorAll("*"))].some(
+      (node) =>
+        node.scrollHeight > node.clientHeight + 2 &&
+        ["auto", "scroll", "hidden"].includes(getComputedStyle(node).overflowY)
+    )
+  );
+  expect(clipping).toBe(false);
+  const share = page.getByRole("button", { name: "シェア", exact: true });
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "canShare", { configurable: true, value: () => false });
+    const originalClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.download === "omikuji.png" && this.href.startsWith("data:image/png;base64,")) {
+        const bytes = Uint8Array.from(atob(this.href.split(",")[1]), (c) => c.charCodeAt(0));
+        const header = new DataView(bytes.buffer);
+        sessionStorage.setItem(
+          "share-png",
+          JSON.stringify({
+            signature: Array.from(bytes.slice(0, 8)),
+            width: header.getUint32(16),
+            height: header.getUint32(20),
+          })
+        );
+      }
+      originalClick.call(this);
+    };
+  });
+  await Promise.all([page.waitForEvent("download"), share.click()]);
+  const png = await page.evaluate(() => JSON.parse(sessionStorage.getItem("share-png") ?? "null"));
+  expect(png.signature).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+  const bounds = await card.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(png.height / png.width).toBeCloseTo(bounds!.height / bounds!.width, 1);
+  const keep = page.getByRole("button", { name: "持ち帰る", exact: true });
+  await keep.click();
+  await expect(page.getByRole("button", { name: "結果をもう一度見る" })).toBeVisible();
+});
+
+test("短い演出でも手動開封を維持し、保存なしを明示する", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "保存しないモードへ" }).click();
+  const short = page.getByRole("button", { name: "演出を短く", exact: true });
+  await short.click();
+  await expect(page.getByRole("button", { name: "演出を通常に戻す" })).toBeVisible();
+  await page.getByRole("button", { name: "おみくじを引く", exact: true }).click();
+  const open = page.getByRole("button", { name: "おみくじを開く", exact: true });
+  await expect(open).toBeVisible({ timeout: 4500 });
+  await page.waitForTimeout(1200);
+  await expect(open).toBeVisible();
+  await expect(page.getByRole("button", { name: "次の人へ", exact: true })).toHaveCount(0);
+  await open.click();
+  await expect(page.getByText("この結果は履歴に残りません。")).toBeVisible();
+  await page.getByRole("button", { name: "次の人へ", exact: true }).click();
+  await expect(page.getByRole("button", { name: "演出を通常に戻す" })).toBeVisible();
 });

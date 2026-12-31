@@ -41,7 +41,8 @@ export default function OmikujiApp() {
   const hasDrawnToday = !guest && daily.hasDrawnToday;
   const osReducedMotion = useReducedMotion();
   const { settings: appSettings } = useAppSettings();
-  const reducedMotion = osReducedMotion || appSettings.forceReducedMotion;
+  const [shortRitual, setShortRitual] = React.useState(false);
+  const reducedMotion = osReducedMotion || appSettings.forceReducedMotion || shortRitual;
   const { isMuted, toggleMute, playSound } = useSoundEffects();
 
   const { appState, handleShakeStart, handleResultView, handleReset, handleOpen } =
@@ -113,6 +114,16 @@ export default function OmikujiApp() {
         appState === "IDLE" ? (
           <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
             {debugAction}
+            {Platform.OS === "web" && !osReducedMotion && !appSettings.forceReducedMotion && (
+              <Button
+                label={shortRitual ? "演出：短め" : "演出：通常"}
+                accessibilityLabel={shortRitual ? "演出を通常に戻す" : "演出を短く"}
+                onPress={() => setShortRitual((value) => !value)}
+                variant="textLink"
+                textStyle={{ color: "#fff4dc" }}
+                style={{ minHeight: 44, paddingHorizontal: 8 }}
+              />
+            )}
             <MuteToggle isMuted={isMuted} onToggle={toggleMute} />
           </View>
         ) : undefined
@@ -133,6 +144,7 @@ export default function OmikujiApp() {
           </View>
         ) : undefined
       }
+      focusOverlayContainer={appState === "RESULT"}
       overlayLabel={
         appState === "DRAWING"
           ? "運命を紐解いています"

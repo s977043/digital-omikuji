@@ -10,7 +10,7 @@ import { SurfaceCard } from "./SurfaceCard";
 import { TiedCompleteView } from "./TiedCompleteView";
 import { WebKeepStage } from "./WebKeepStage";
 import { getComponentTokens, getStringToken } from "../../design-system";
-import { getFortuneLevelColor } from "../../design-system/fortuneTokens";
+import { getFortuneLevelColor, getPaperFortuneLevelColor } from "../../design-system/fortuneTokens";
 import { COMPACT_HEIGHT_BREAKPOINT } from "../../constants/layout";
 
 export interface FortuneDetailEntry {
@@ -54,8 +54,21 @@ export function PaperResultCard({
     trimColor: string;
     accentColor: string;
   }>("result.paperResult");
-  const fortuneColor = getFortuneLevelColor(fortune.level);
+  const isWeb = Platform.OS === "web";
+  const fortuneColor = isWeb
+    ? getPaperFortuneLevelColor(fortune.level)
+    : getFortuneLevelColor(fortune.level);
+  const readingFont = 'system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", sans-serif';
+  const ink = "#29221c";
   const isCompactHeight = height < COMPACT_HEIGHT_BREAKPOINT;
+  // On web, scroll the physical sheet as a whole, not a clipped detail region.
+  // The share target is then the complete sheet even on a short screen.
+  const SheetViewport = isWeb ? ScrollView : View;
+  const DetailsViewport = isWeb ? View : ScrollView;
+  const detailPadding = {
+    padding: isCompactHeight ? 16 : 20,
+    paddingBottom: isCompactHeight ? 16 : 24,
+  };
   const actionButtonStyle = {
     minHeight: isCompactHeight ? 48 : 56,
     paddingVertical: isCompactHeight ? 10 : 12,
@@ -63,10 +76,10 @@ export function PaperResultCard({
 
   const choiceStyle = { ...actionButtonStyle, paddingHorizontal: 8, borderWidth: 2 };
   const choiceLabel = {
-    fontFamily: getStringToken("primitive.typography.family.ritual"),
+    fontFamily: isWeb ? readingFont : getStringToken("primitive.typography.family.ritual"),
     fontSize: 18,
     lineHeight: 26,
-    letterSpacing: 0.8,
+    letterSpacing: 0.2,
   };
 
   const handleShare = () =>
@@ -116,186 +129,215 @@ export function PaperResultCard({
           alignSelf: "center",
         }}
       >
-        <View
-          ref={cardRef}
-          testID="share-card"
-          {...(Platform.OS === "web" ? { "data-testid": "share-card" } : {})}
+        <SheetViewport
+          style={{ flexShrink: 1, minHeight: 0 }}
+          {...(isWeb ? { showsVerticalScrollIndicator: true } : {})}
         >
-          <SurfaceCard
-            variant="paperCard"
-            style={{
-              overflow: "hidden",
-              ...(Platform.OS === "web"
-                ? {
-                    backgroundColor: "#f8efdb",
-                    backgroundImage:
-                      "repeating-linear-gradient(0deg, transparent 0px 3px, rgba(92,62,34,.025) 3px 4px), linear-gradient(103deg,#f5ebd4,#fff9e9 45%,#f0e2c7 100%)",
-                    borderColor: "#bca27a",
-                    borderRadius: 5,
-                  }
-                : {}),
-              paddingTop: 0,
-              paddingHorizontal: 0,
-              paddingBottom: 0,
-              maxHeight: "100%",
-              flexShrink: 1,
-            }}
+          <View
+            ref={cardRef}
+            testID="share-card"
+            style={isWeb ? undefined : { flexShrink: 1, maxHeight: "100%", minHeight: 0 }}
+            {...(Platform.OS === "web" ? { "data-testid": "share-card" } : {})}
           >
-            <View
+            <SurfaceCard
+              variant="paperCard"
               style={{
-                backgroundColor: Platform.OS === "web" ? "#96392d" : resultTokens.trimColor,
-                paddingVertical: isCompactHeight ? 10 : 14,
-                paddingHorizontal: 20,
-                borderTopLeftRadius: Platform.OS === "web" ? 4 : 12,
-                borderTopRightRadius: Platform.OS === "web" ? 4 : 12,
+                overflow: "hidden",
+                ...(Platform.OS === "web"
+                  ? {
+                      backgroundColor: "#faf4e7",
+                      backgroundImage:
+                        "radial-gradient(ellipse at 50% 30%, #fffcf3 0%, #faf4e7 65%, #f3e8d3 100%)",
+                      borderColor: "#bca27a",
+                      borderRadius: 5,
+                    }
+                  : {}),
+                paddingTop: 0,
+                paddingHorizontal: 0,
+                paddingBottom: 0,
+                ...(isWeb ? {} : { maxHeight: "100%", flexShrink: 1 }),
               }}
             >
-              <Text
+              <View
                 style={{
-                  color: "white",
-                  textAlign: "center",
-                  fontSize: isCompactHeight ? 12 : 13,
-                  letterSpacing: isCompactHeight ? 2.2 : 3,
-                  fontFamily: getStringToken("primitive.typography.family.ritual"),
+                  backgroundColor: Platform.OS === "web" ? "#96392d" : resultTokens.trimColor,
+                  paddingVertical: isCompactHeight ? 10 : 14,
+                  paddingHorizontal: 20,
+                  borderTopLeftRadius: Platform.OS === "web" ? 4 : 12,
+                  borderTopRightRadius: Platform.OS === "web" ? 4 : 12,
                 }}
               >
-                初福 2027　御神籤
-              </Text>
-            </View>
+                <Text
+                  style={{
+                    color: "white",
+                    textAlign: "center",
+                    fontSize: isCompactHeight ? 12 : 13,
+                    letterSpacing: isCompactHeight ? 2.2 : 3,
+                    fontFamily: getStringToken("primitive.typography.family.ritual"),
+                  }}
+                >
+                  初福 2027　御神籤
+                </Text>
+              </View>
 
-            <ScrollView
-              style={{ flexShrink: 1 }}
-              contentContainerStyle={{
-                padding: isCompactHeight ? 16 : 20,
-                paddingBottom: isCompactHeight ? 16 : 24,
-              }}
-              showsVerticalScrollIndicator
-            >
-              <Text
-                accessibilityRole="header"
-                accessibilityLabel={`運勢は${fortuneTitle}`}
-                style={{
-                  fontSize: isCompactHeight ? 42 : 54,
-                  textAlign: "center",
-                  color: fortuneColor,
-                  fontFamily: getStringToken("primitive.typography.family.ritual"),
-                }}
+              <DetailsViewport
+                style={isWeb ? detailPadding : { flexShrink: 1, minHeight: 0 }}
+                {...(!isWeb
+                  ? { contentContainerStyle: detailPadding, showsVerticalScrollIndicator: true }
+                  : {})}
               >
-                {fortuneTitle}
-              </Text>
-              <Text
-                accessibilityRole="text"
-                style={{
-                  marginTop: isCompactHeight ? 8 : 10,
-                  color: resultTokens.bodyColor,
-                  fontSize: isCompactHeight ? 15 : 17,
-                  textAlign: "center",
-                  lineHeight: isCompactHeight ? 24 : 28,
-                  fontFamily: getStringToken("primitive.typography.family.ritualBody"),
-                }}
-              >
-                {fortuneMessage}
-              </Text>
+                <Text
+                  accessibilityRole="header"
+                  accessibilityLabel={`運勢は${fortuneTitle}`}
+                  style={{
+                    fontSize: isCompactHeight ? 42 : 54,
+                    textAlign: "center",
+                    color: fortuneColor,
+                    fontFamily: getStringToken("primitive.typography.family.ritual"),
+                  }}
+                >
+                  {fortuneTitle}
+                </Text>
+                <Text
+                  accessibilityRole="text"
+                  style={{
+                    marginTop: isCompactHeight ? 8 : 10,
+                    color: isWeb ? ink : resultTokens.bodyColor,
+                    fontSize: isWeb ? 18 : isCompactHeight ? 15 : 17,
+                    fontWeight: isWeb ? "600" : undefined,
+                    textAlign: "center",
+                    lineHeight: isWeb ? 29 : isCompactHeight ? 24 : 28,
+                    fontFamily: isWeb
+                      ? readingFont
+                      : getStringToken("primitive.typography.family.ritualBody"),
+                  }}
+                >
+                  {fortuneMessage}
+                </Text>
+
+                <View
+                  style={{
+                    marginTop: isCompactHeight ? 14 : 20,
+                    paddingTop: isCompactHeight ? 14 : 18,
+                    borderTopWidth: 1,
+                    borderTopColor: getStringToken("semantic.border.paperDivider"),
+                    gap: isCompactHeight ? 10 : 14,
+                  }}
+                >
+                  {detailEntries.map((entry) => (
+                    <View
+                      key={entry.key}
+                      accessible
+                      accessibilityLabel={`${entry.label}。${entry.value}`}
+                      style={{
+                        flexDirection: "row",
+                        gap: 12,
+                        alignItems: "flex-start",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          width: isWeb ? 50 : 72,
+                          color: resultTokens.titleColor,
+                          fontWeight: "700",
+                          ...(Platform.OS === "web"
+                            ? {
+                                fontFamily: readingFont,
+                                fontSize: 16,
+                                lineHeight: 27,
+                                color: "#512a20",
+                              }
+                            : {}),
+                        }}
+                      >
+                        {entry.label}
+                      </Text>
+                      <Text
+                        testID="fortune-detail-value"
+                        style={{
+                          flex: 1,
+                          minWidth: 0,
+                          color: resultTokens.bodyColor,
+                          lineHeight: 23,
+                          ...(Platform.OS === "web"
+                            ? {
+                                fontFamily: readingFont,
+                                fontSize: 17,
+                                lineHeight: 27,
+                                fontWeight: "500",
+                                color: ink,
+                              }
+                            : {}),
+                        }}
+                      >
+                        {entry.value}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+                {isWeb && (
+                  <Text
+                    style={{
+                      color: "#51443a",
+                      fontFamily: readingFont,
+                      fontSize: 14,
+                      lineHeight: 22,
+                      marginTop: 18,
+                    }}
+                  >
+                    {guest
+                      ? "この結果は履歴に残りません。"
+                      : "結ぶ・持ち帰る、どちらを選んでも履歴は消えません。"}
+                  </Text>
+                )}
+              </DetailsViewport>
 
               <View
                 style={{
-                  marginTop: isCompactHeight ? 14 : 20,
-                  paddingTop: isCompactHeight ? 14 : 18,
+                  padding: 16,
+                  paddingVertical: isCompactHeight ? 12 : 16,
                   borderTopWidth: 1,
                   borderTopColor: getStringToken("semantic.border.paperDivider"),
-                  gap: isCompactHeight ? 10 : 14,
+                  gap: isCompactHeight ? 8 : 10,
                 }}
               >
-                {detailEntries.map((entry) => (
-                  <View
-                    key={entry.key}
-                    accessible
-                    accessibilityLabel={`${entry.label}。${entry.value}`}
-                    style={{
-                      flexDirection: "row",
-                      gap: 12,
-                      alignItems: "flex-start",
-                    }}
-                  >
-                    <Text
-                      style={{
-                        width: 72,
-                        color: resultTokens.titleColor,
-                        fontWeight: "700",
-                        ...(Platform.OS === "web"
-                          ? {
-                              fontFamily: getStringToken("primitive.typography.family.ritual"),
-                              fontSize: 15,
-                              color: "#512a20",
-                            }
-                          : {}),
-                      }}
-                    >
-                      {entry.label}
-                    </Text>
-                    <Text
-                      style={{
-                        flex: 1,
-                        color: resultTokens.bodyColor,
-                        lineHeight: 23,
-                        ...(Platform.OS === "web"
-                          ? {
-                              fontFamily: getStringToken("primitive.typography.family.ritualBody"),
-                              fontSize: 15,
-                              color: "#392a21",
-                            }
-                          : {}),
-                      }}
-                    >
-                      {entry.value}
-                    </Text>
+                <Button
+                  label={t("common.share")}
+                  disabled={exitAnimation !== null}
+                  onPress={handleShare}
+                  textStyle={{
+                    color: "#321c0d",
+                    ...(isWeb ? { fontFamily: readingFont, fontSize: 17 } : {}),
+                  }}
+                  variant="utilityWarm"
+                  style={actionButtonStyle}
+                />
+                <View style={{ flexDirection: "row", gap: isCompactHeight ? 8 : 10 }}>
+                  <View style={{ flex: 1 }}>
+                    <Button
+                      label={t("fortune.tie")}
+                      onPress={handleTie}
+                      disabled={exitAnimation !== null}
+                      variant="secondaryQuiet"
+                      style={choiceStyle}
+                      textStyle={choiceLabel}
+                    />
                   </View>
-                ))}
-              </View>
-            </ScrollView>
-
-            <View
-              style={{
-                padding: 16,
-                paddingVertical: isCompactHeight ? 12 : 16,
-                borderTopWidth: 1,
-                borderTopColor: getStringToken("semantic.border.paperDivider"),
-                gap: isCompactHeight ? 8 : 10,
-              }}
-            >
-              <Button
-                label={t("common.share")}
-                disabled={exitAnimation !== null}
-                onPress={handleShare}
-                textStyle={{ color: "#321c0d" }}
-                variant="utilityWarm"
-                style={actionButtonStyle}
-              />
-              <View style={{ flexDirection: "row", gap: isCompactHeight ? 8 : 10 }}>
-                <View style={{ flex: 1 }}>
-                  <Button
-                    label={t("fortune.tie")}
-                    onPress={handleTie}
-                    disabled={exitAnimation !== null}
-                    variant="secondaryQuiet"
-                    style={choiceStyle}
-                    textStyle={choiceLabel}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Button
-                    label={guest ? "次の人へ" : t("fortune.keep")}
-                    onPress={guest ? onReset : handleKeep}
-                    disabled={exitAnimation !== null}
-                    variant="primaryRitual"
-                    style={choiceStyle}
-                    textStyle={choiceLabel}
-                  />
+                  <View style={{ flex: 1 }}>
+                    <Button
+                      label={guest ? "次の人へ" : t("fortune.keep")}
+                      onPress={guest ? onReset : handleKeep}
+                      disabled={exitAnimation !== null}
+                      variant="primaryRitual"
+                      style={choiceStyle}
+                      textStyle={choiceLabel}
+                    />
+                  </View>
                 </View>
               </View>
-            </View>
-          </SurfaceCard>
-        </View>
+            </SurfaceCard>
+          </View>
+        </SheetViewport>
       </MotionView>
       {Platform.OS === "web" && exitAnimation && (
         <View

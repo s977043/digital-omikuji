@@ -149,7 +149,7 @@ export function RevealStickStage({
           minHeight: 28,
         }}
       >
-        {opening ? "和紙を開いています" : ready ? "今年の一枚が出ました" : "おみくじが出てきます"}
+        {opening ? "和紙を開いています" : ready ? "おみくじが出ました" : "おみくじが出てきます"}
       </div>
       <div style={{ minHeight: 60, display: "grid", placeItems: "center", width: "100%" }}>
         {ready && (
