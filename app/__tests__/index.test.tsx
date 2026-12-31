@@ -95,7 +95,7 @@ describe("IndexScreen", () => {
     const { getByText } = render(<IndexScreen />);
 
     await waitFor(() => {
-      expect(getByText("新春デジタルおみくじ")).toBeTruthy();
+      expect(getByText("新春おみくじ")).toBeTruthy();
       expect(getByText("おみくじを引く")).toBeTruthy();
       expect(getByText("履歴")).toBeTruthy();
       expect(getByText("ON")).toBeTruthy();

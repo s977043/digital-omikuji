@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 // Sentry初期化 (エラー監視) - 早期に実行する必要あり
 import { initializeSentry, Sentry } from "../utils/sentry";
 
@@ -11,13 +12,18 @@ import { ShipporiMincho_700Bold } from "@expo-google-fonts/shippori-mincho/700Bo
 import { useEffect } from "react";
 import { logVersionInfo } from "../utils/VersionInfo";
 import "../global.css";
-import "../i18n";
+import i18n, { deviceLanguage } from "../i18n";
 initializeSentry(); // i18n initialization
 
 // スプラッシュスクリーンを自動的に隠さないように設定
 SplashScreen.preventAutoHideAsync();
 
 function RootLayout() {
+  useEffect(() => {
+    if (Platform.OS === "web" && deviceLanguage !== "ja") {
+      void i18n.changeLanguage(deviceLanguage);
+    }
+  }, []);
   const [fontsLoaded] = useFonts({
     ShipporiMincho_400Regular,
     ShipporiMincho_700Bold,
@@ -31,7 +37,7 @@ function RootLayout() {
     }
   }, [fontsLoaded]);
 
-  if (!fontsLoaded) {
+  if (!fontsLoaded && Platform.OS !== "web") {
     return null;
   }
 

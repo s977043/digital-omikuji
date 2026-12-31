@@ -56,7 +56,9 @@ export default function OmikujiApp() {
   const appVariant =
     Constants.expoConfig?.extra?.appVariant ?? (__DEV__ ? "development" : "production");
   const showDebug = __DEV__ && appVariant === "development";
-  const isCompactLayout = viewportHeight < COMPACT_HEIGHT_BREAKPOINT;
+  const [mounted, setMounted] = React.useState(Platform.OS !== "web");
+  React.useEffect(() => setMounted(true), []);
+  const isCompactLayout = !mounted || viewportHeight < COMPACT_HEIGHT_BREAKPOINT;
 
   useShakeDetection({
     enabled: appState === "IDLE" && !hasDrawnToday && appSettings.shakeEnabled,
@@ -66,7 +68,7 @@ export default function OmikujiApp() {
 
   const header = (
     <PageHeader
-      title="新春デジタルおみくじ"
+      title="新春おみくじ"
       subtitle={guest ? "保存なし・ひとりでも、交代でも" : "初福 2027　令和九年・未年"}
       tone="experience"
       leadingAction={<MuteToggle isMuted={isMuted} onToggle={toggleMute} />}

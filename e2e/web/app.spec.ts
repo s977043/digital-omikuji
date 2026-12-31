@@ -57,7 +57,7 @@ test.describe("Digital Omikuji Web", () => {
     await expect(page.getByText("運勢手帳")).toBeVisible({ timeout: 10000 });
     await page.getByRole("button", { name: "← 戻る" }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByText("新春デジタルおみくじ", { exact: true })).toBeVisible({
+    await expect(page.getByText("新春おみくじ", { exact: true })).toBeVisible({
       timeout: 10000,
     });
   });
@@ -70,7 +70,7 @@ test.describe("Digital Omikuji Web", () => {
     });
     await page.getByRole("button", { name: "← 戻る" }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByText("新春デジタルおみくじ", { exact: true })).toBeVisible({
+    await expect(page.getByText("新春おみくじ", { exact: true })).toBeVisible({
       timeout: 10000,
     });
   });
