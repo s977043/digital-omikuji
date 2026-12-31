@@ -25,9 +25,11 @@ const scene = `
 
 export function TiedCompleteView({
   onClose,
+  onNext,
   reducedMotion,
 }: {
   onClose: () => void;
+  onNext?: () => void;
   reducedMotion?: boolean;
 }) {
   const { t, i18n } = useTranslation();
@@ -100,6 +102,18 @@ export function TiedCompleteView({
           ? "結んだ願いが、春風にのって届きますように。"
           : t("fortune.tiedMessage")}
       </p>
+      {onNext && (
+        <div style={{ width: "100%", maxWidth: 340, display: "grid", gap: 6, marginBottom: 10 }}>
+          <Button
+            label="別のおみくじを引く"
+            onPress={onNext}
+            variant="primaryRitual"
+            style={{ minHeight: 48 }}
+            textStyle={{ fontSize: 17 }}
+          />
+          <span style={{ color: "#fff4dc", fontSize: 13 }}>保存なし・今日の結果はそのまま</span>
+        </div>
+      )}
       <Button
         label={t("common.close")}
         onPress={onClose}

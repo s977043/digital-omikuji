@@ -16,7 +16,7 @@ interface TiedCompleteViewProps {
  * 神社で御籤を結ぶ行為をモチーフにした装飾（🌸 + 🌿 + 御神籤プレート）と
  * 感謝メッセージを表示し、閉じるボタンで呼び出し元に戻る。
  */
-export function TiedCompleteView({ onClose, onNext }: TiedCompleteViewProps) {
+export function TiedCompleteView({ onClose }: TiedCompleteViewProps) {
   const { t } = useTranslation();
   const ritualFontFamily = getStringToken("primitive.typography.family.ritual");
 
@@ -85,20 +85,6 @@ export function TiedCompleteView({ onClose, onNext }: TiedCompleteViewProps) {
       >
         {t("fortune.tiedMessage")}
       </Text>
-      {onNext && (
-        <View style={{ width: "100%", maxWidth: 340, marginTop: 20, gap: 6 }}>
-          <Button
-            label="別のおみくじを引く"
-            onPress={onNext}
-            variant="primaryRitual"
-            style={{ minHeight: 48 }}
-            textStyle={{ fontSize: 17 }}
-          />
-          <Text style={{ color: "#fff4dc", textAlign: "center", fontSize: 13 }}>
-            保存なし・今日の結果はそのまま
-          </Text>
-        </View>
-      )}
       <Button
         label={t("common.close")}
         onPress={onClose}
