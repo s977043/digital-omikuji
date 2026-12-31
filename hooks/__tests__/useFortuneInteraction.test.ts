@@ -18,6 +18,19 @@ describe("useFortuneInteraction", () => {
     jest.useRealTimers();
   });
 
+  it("records only one tie for rapid duplicate presses, never on keep", () => {
+    const onTie = jest.fn();
+    const { result } = renderHook(() =>
+      useFortuneInteraction({ reducedMotion: false, onReset: jest.fn(), onTie })
+    );
+    act(() => {
+      result.current.handleTie();
+      result.current.handleTie();
+      result.current.handleKeep();
+    });
+    expect(onTie).toHaveBeenCalledTimes(1);
+  });
+
   it("starts with null exitAnimation and showTiedComplete false", () => {
     const { result } = renderHook(() =>
       useFortuneInteraction({ reducedMotion: false, onReset: jest.fn() })

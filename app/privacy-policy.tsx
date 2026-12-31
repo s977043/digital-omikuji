@@ -46,6 +46,9 @@ export default function PrivacyPolicyScreen() {
         <DocumentSection title="2. ローカルストレージ" subtle>
           おみくじ履歴（運勢、メッセージ、日時）をお使いのデバイス内にのみ保存します。アプリ内の「全削除」機能またはアンインストールにより削除できます。
         </DocumentSection>
+        <DocumentSection title="福結びの木" subtle>
+          Web版では結び目の合計数と今日の一枚の重複防止用IDをブラウザー内に保存します。テーマの運勢や個人情報は保存せず、外部に送信しません。福結びの木から結び目だけを消去できます。
+        </DocumentSection>
         <DocumentSection title="3. ハプティックフィードバック" subtle>
           おみくじを引く際の触覚フィードバックのためにデバイスの振動機能を使用します。データ収集はありません。
         </DocumentSection>

@@ -15,6 +15,7 @@ export type FortuneExitAnimation = "tie" | "keep" | null;
 interface UseFortuneInteractionOptions {
   reducedMotion: boolean;
   onReset: () => void;
+  onTie?: () => void;
 }
 
 interface UseFortuneInteractionReturn {
@@ -42,6 +43,7 @@ interface UseFortuneInteractionReturn {
 export function useFortuneInteraction({
   reducedMotion,
   onReset,
+  onTie,
 }: UseFortuneInteractionOptions): UseFortuneInteractionReturn {
   const { t } = useTranslation();
   const tieTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -73,6 +75,7 @@ export function useFortuneInteraction({
       false,
       reducedMotion
     );
+    onTie?.();
     setExitAnimation("tie");
 
     if (Platform.OS === "android") {
@@ -82,7 +85,7 @@ export function useFortuneInteraction({
     tieTimerRef.current = setTimeout(() => {
       setShowTiedComplete(true);
     }, FORTUNE_ANIMATION_TIMING.tie);
-  }, [reducedMotion, t]);
+  }, [reducedMotion, t, onTie]);
 
   const handleKeep = useCallback(() => {
     if (lockedRef.current) return;

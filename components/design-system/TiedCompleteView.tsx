@@ -4,7 +4,10 @@ import { useTranslation } from "react-i18next";
 import { Button } from "./Button";
 import { getStringToken } from "../../design-system";
 
+import type { FukuTreeSnapshot } from "../../utils/fukuTreeStorage";
+
 interface TiedCompleteViewProps {
+  snapshot?: FukuTreeSnapshot | null;
   reducedMotion?: boolean;
   onClose: () => void;
   onNext?: () => void;

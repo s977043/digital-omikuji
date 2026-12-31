@@ -90,13 +90,23 @@ export default function OmikujiApp() {
       tone="experience"
       trailingAction={
         Platform.OS === "web" && appState === "IDLE" ? (
-          <Button
-            label="ヘルプ"
-            onPress={() => router.push("/help")}
-            variant="textLink"
-            textStyle={{ color: "#fff4dc", fontSize: 14 }}
-            style={{ minHeight: 44, paddingHorizontal: 8 }}
-          />
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <Button
+              label="福結び"
+              accessibilityLabel="福結びの木を見る"
+              onPress={() => router.push("/fukumusubi")}
+              variant="textLink"
+              textStyle={{ color: "#fff4dc", fontSize: 13 }}
+              style={{ minHeight: 44, paddingHorizontal: 4 }}
+            />
+            <Button
+              label="ヘルプ"
+              onPress={() => router.push("/help")}
+              variant="textLink"
+              textStyle={{ color: "#fff4dc", fontSize: 14 }}
+              style={{ minHeight: 44, paddingHorizontal: 4 }}
+            />
+          </View>
         ) : undefined
       }
     />
