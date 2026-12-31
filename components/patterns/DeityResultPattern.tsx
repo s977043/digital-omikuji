@@ -17,10 +17,12 @@ const illustrations: Record<DeityId, ImageSourcePropType> = {
 export function DeityResultPattern({
   deity,
   onReset,
+  onNext,
   reducedMotion,
 }: {
   deity: DeityId;
   onReset: () => void;
+  onNext?: () => void;
   reducedMotion?: boolean;
 }) {
   const god = DEITIES[deity];
@@ -40,6 +42,7 @@ export function DeityResultPattern({
       action={god.action}
       shareFilename={`hatsufuku-${deity}.png`}
       onReset={onReset}
+      onNext={onNext}
       reducedMotion={reducedMotion}
       shareText={buildShareText({
         title: god.name,

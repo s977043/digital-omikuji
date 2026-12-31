@@ -41,6 +41,7 @@ interface PaperResultCardProps {
   detailEntries: FortuneDetailEntry[];
   shareText: string;
   onReset: () => void;
+  onNext?: () => void;
   reducedMotion?: boolean;
   guest?: boolean;
   themeLabel?: string;
@@ -61,6 +62,7 @@ export function PaperResultCard({
   detailEntries,
   shareText,
   onReset,
+  onNext,
   guest = false,
   themeLabel,
   themeInk,
@@ -219,7 +221,13 @@ export function PaperResultCard({
     return <WebKeepStage reducedMotion={reducedMotion} />;
 
   if (showTiedComplete) {
-    return <TiedCompleteView reducedMotion={reducedMotion} onClose={onReset} />;
+    return (
+      <TiedCompleteView
+        reducedMotion={reducedMotion}
+        onClose={onReset}
+        onNext={isWeb ? onNext : undefined}
+      />
+    );
   }
 
   return (
@@ -600,21 +608,48 @@ export function PaperResultCard({
                       textStyle={choiceLabel}
                     />
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Button
-                      label={guest ? "もう一枚引く" : t("fortune.keep")}
-                      onPress={guest ? onReset : handleKeep}
-                      disabled={exitAnimation !== null || busy}
-                      variant="primaryRitual"
-                      style={choiceStyle}
-                      textStyle={choiceLabel}
-                    />
-                  </View>
+                  {(!guest || !isWeb || !onNext) && (
+                    <View style={{ flex: 1 }}>
+                      <Button
+                        label={guest ? "もう一枚引く" : t("fortune.keep")}
+                        onPress={guest ? onReset : handleKeep}
+                        disabled={exitAnimation !== null || busy}
+                        variant="primaryRitual"
+                        style={choiceStyle}
+                        textStyle={choiceLabel}
+                      />
+                    </View>
+                  )}
                 </View>
               </View>
             </SurfaceCard>
           </View>
         </SheetViewport>
+        {isWeb && onNext && !exitAnimation && (
+          <View
+            style={{
+              flexShrink: 0,
+              gap: 4,
+              paddingTop: 8,
+              paddingHorizontal: 2,
+            }}
+          >
+            <Button
+              label={guest ? "もう一枚引く" : "別のおみくじを引く"}
+              onPress={onNext}
+              disabled={busy}
+              variant="secondaryQuiet"
+              style={{ minHeight: 48, borderWidth: 1, borderColor: "#e7c47a" }}
+              textStyle={{ color: "#fff4dc", fontFamily: readingFont, fontSize: 17 }}
+              accessibilityHint="テーマ選択に戻ります。今日の一枚は変わりません"
+            />
+            <Text style={{ color: "#fff4dc", textAlign: "center", fontSize: 12, lineHeight: 17 }}>
+              {guest
+                ? "保存なし・別のテーマも選べます"
+                : "七福神・恋・金みくじなど｜保存なし・今日の結果はそのまま"}
+            </Text>
+          </View>
+        )}
       </MotionView>
       {Platform.OS === "web" && exitAnimation && (
         <View
