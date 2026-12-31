@@ -17,6 +17,11 @@ test("未年の初福：交代すると結果が消え、今日の一枚と履�
   const before = await saved();
   expect(before.every(Boolean)).toBe(true);
   await button("保存せずに引く").click();
+  await expect(page.getByText("この結果は履歴に残りません")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "新春おみくじ" })).toBeVisible();
+  expect(
+    await page.evaluate(() => document.body.scrollWidth <= document.documentElement.clientWidth)
+  ).toBe(true);
   await expect(button("履歴を見る")).toHaveCount(0);
   await button("おみくじを引く").click();
   await expect(button("次の人へ")).toBeVisible({ timeout: 16000 });

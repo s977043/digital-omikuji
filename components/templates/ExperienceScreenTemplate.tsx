@@ -149,6 +149,12 @@ export function ExperienceScreenTemplate({
           style={{
             flex: 1,
             backgroundColor: sceneOverlay.backgroundColor,
+            ...(Platform.OS === "web"
+              ? {
+                  backgroundImage:
+                    "linear-gradient(180deg, rgba(43,12,24,0.28), transparent 30%, rgba(26,8,17,0.52) 64%, rgba(19,9,22,0.7))",
+                }
+              : {}),
             position: "relative",
           }}
         >

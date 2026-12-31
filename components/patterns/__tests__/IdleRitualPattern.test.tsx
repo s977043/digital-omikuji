@@ -35,7 +35,7 @@ describe("IdleRitualPattern", () => {
       <IdleRitualPattern hasDrawnToday={true} onDraw={onDraw} onShowResult={onShowResult} />
     );
 
-    expect(getByText(/本日の運勢はすでに授かっています/)).toBeTruthy();
+    expect(getByText(/今日の一枚/)).toBeTruthy();
     expect(getByRole("button", { name: "結果をもう一度見る" })).toBeTruthy();
     expect(queryByRole("button", { name: "おみくじを引く" })).toBeNull();
   });

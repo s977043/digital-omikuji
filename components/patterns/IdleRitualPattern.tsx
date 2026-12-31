@@ -27,7 +27,7 @@ export function IdleRitualPattern({
   const titleLineHeight = hasDrawnToday ? (isCompactHeight ? 32 : 38) : isCompactHeight ? 34 : 42;
 
   return (
-    <View style={{ alignItems: "center", paddingHorizontal: isCompactHeight ? 16 : 24 }}>
+    <View style={{ alignItems: "center", width: "100%", maxWidth: 360 }}>
       <View
         style={{
           width: circleSize,
@@ -62,15 +62,11 @@ export function IdleRitualPattern({
           fontFamily: getStringToken("primitive.typography.family.ritual"),
         }}
       >
-        {hasDrawnToday
-          ? "本日の運勢はすでに授かっています"
-          : guest
-            ? "何度でも、気軽に一枚"
-            : "今日の一枚"}
+        {hasDrawnToday ? "今日の一枚" : guest ? "何度でも引けます" : "今日の一枚"}
       </Text>
       <Text
         style={{
-          color: getStringToken("semantic.text.muted"),
+          color: getStringToken("semantic.text.primary"),
           fontSize: isCompactHeight ? 14 : 15,
           lineHeight: isCompactHeight ? 22 : 24,
           textAlign: "center",
@@ -79,10 +75,10 @@ export function IdleRitualPattern({
         }}
       >
         {hasDrawnToday
-          ? "もう一度結果を読み返して、今日の過ごし方を確かめられます"
+          ? "今日はもう引いています"
           : guest
             ? "この結果は履歴に残りません"
-            : "一日一回、この端末に記録します"}
+            : "一日一回、この端末に保存"}
       </Text>
 
       {hasDrawnToday ? (
@@ -91,7 +87,7 @@ export function IdleRitualPattern({
           onPress={onShowResult}
           variant="secondaryQuiet"
           accessibilityLabel="結果をもう一度見る"
-          style={{ minWidth: isCompactHeight ? 220 : 240 }}
+          style={{ width: "100%", maxWidth: 292, minHeight: 60 }}
         />
       ) : (
         <>
@@ -101,14 +97,15 @@ export function IdleRitualPattern({
             variant="primaryRitual"
             accessibilityLabel="おみくじを引く"
             accessibilityHint="スマートフォンを振るか、このボタンをタップしておみくじを引きます"
-            style={{ minWidth: isCompactHeight ? 220 : 240 }}
+            style={{ width: "100%", maxWidth: 292, minHeight: 60 }}
           />
         </>
       )}
       {onSwitchMode ? (
-        <View style={{ marginTop: 12 }}>
+        <View style={{ marginTop: 14 }}>
           <Button
             label={guest ? "今日の一枚に戻る" : "保存せずに引く"}
+            style={{ minHeight: 48, minWidth: 192 }}
             variant="secondaryQuiet"
             onPress={onSwitchMode}
             accessibilityHint={
