@@ -10,7 +10,7 @@ test.describe("Digital Omikuji Web", () => {
     await gotoRoute(page, "/");
 
     await expect(page.getByText(/新春おみくじ/).first()).toBeVisible({ timeout: 10000 });
-    await expect(page.getByRole("button", { name: "おみくじを引く" })).toBeVisible({
+    await expect(page.getByRole("button", { name: "タップして引く" })).toBeVisible({
       timeout: 10000,
     });
     await expect(page.getByRole("button", { name: "履歴を見る" })).toBeVisible({
@@ -21,7 +21,7 @@ test.describe("Digital Omikuji Web", () => {
   test("should draw omikuji and show result", async ({ page }) => {
     await gotoRoute(page, "/");
 
-    const drawButton = page.getByRole("button", { name: "おみくじを引く" });
+    const drawButton = page.getByRole("button", { name: "タップして引く" });
     await expect(drawButton).toBeVisible({ timeout: 15000 });
     await drawButton.click();
 
@@ -38,7 +38,7 @@ test.describe("Digital Omikuji Web", () => {
   test("result overlay is exposed as a modal dialog (focus trap attributes)", async ({ page }) => {
     await gotoRoute(page, "/");
 
-    const drawButton = page.getByRole("button", { name: "おみくじを引く" });
+    const drawButton = page.getByRole("button", { name: "タップして引く" });
     await expect(drawButton).toBeVisible({ timeout: 15000 });
     await drawButton.click();
 

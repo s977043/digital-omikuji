@@ -18,7 +18,7 @@ test("iPhone向け共有は準備後の新しいタップで起動し、拒否�
       },
     });
   });
-  await page.getByRole("button", { name: "おみくじを引く", exact: true }).click();
+  await page.getByRole("button", { name: "タップして引く", exact: true }).click();
   await page.getByRole("button", { name: "おみくじを開く", exact: true }).click();
   await page.getByRole("button", { name: "シェア", exact: true }).click();
   const save = page.getByRole("link", { name: "画像を保存", exact: true });
@@ -41,7 +41,7 @@ test("iPhone向け共有は準備後の新しいタップで起動し、拒否�
 test("画像生成失敗でも文章共有の導線を残す", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("button", { name: "おみくじを引く", exact: true }).click();
+  await page.getByRole("button", { name: "タップして引く", exact: true }).click();
   await page.getByRole("button", { name: "おみくじを開く", exact: true }).click();
   await page.evaluate(() => {
     HTMLCanvasElement.prototype.toDataURL = () => {

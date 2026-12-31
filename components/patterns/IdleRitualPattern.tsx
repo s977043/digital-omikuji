@@ -113,19 +113,24 @@ export function IdleRitualPattern({
           accessibilityLabel="結果をもう一度見る"
           style={{ width: "100%", maxWidth: 292, minHeight: 60 }}
         />
+      ) : Platform.OS === "web" && webShake ? (
+        <WebShake key={`${guest}:${themeSelection ?? "classic"}`} onDraw={onDraw} />
       ) : (
         <>
           <Button
-            label="おみくじを引く"
+            label={Platform.OS === "web" ? "タップして引く" : "おみくじを引く"}
             onPress={onDraw}
             variant="primaryRitual"
-            accessibilityLabel="おみくじを引く"
-            accessibilityHint="スマートフォンを振るか、このボタンをタップしておみくじを引きます"
+            accessibilityLabel={Platform.OS === "web" ? "タップして引く" : "おみくじを引く"}
+            accessibilityHint={
+              Platform.OS === "web"
+                ? "タップで抽選を始めます"
+                : "スマートフォンを振るか、このボタンをタップしておみくじを引きます"
+            }
             style={{ width: "100%", maxWidth: 292, minHeight: 60 }}
           />
         </>
       )}
-      {webShake && !hasDrawnToday ? <WebShake key={String(guest)} onDraw={onDraw} /> : null}
       {onSwitchMode ? (
         <View style={{ marginTop: 14, alignItems: "center" }}>
           <Button
