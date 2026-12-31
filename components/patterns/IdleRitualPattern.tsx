@@ -39,8 +39,8 @@ export function IdleRitualPattern({
   const { height } = useWindowDimensions();
   const isCompactHeight = height < COMPACT_HEIGHT_BREAKPOINT;
   const isShortWeb = Platform.OS === "web" && height < 620;
-  const circleSize = isShortWeb ? 116 : isCompactHeight ? 144 : 220;
-  const imageSize = isShortWeb ? 104 : isCompactHeight ? 124 : 196;
+  const circleSize = isShortWeb ? 92 : isCompactHeight ? 144 : 220;
+  const imageSize = isShortWeb ? 82 : isCompactHeight ? 124 : 196;
   const titleFontSize = hasDrawnToday ? (isCompactHeight ? 22 : 26) : isCompactHeight ? 26 : 30;
   const titleLineHeight = hasDrawnToday ? (isCompactHeight ? 32 : 38) : isCompactHeight ? 34 : 42;
 
@@ -82,7 +82,7 @@ export function IdleRitualPattern({
           fontSize: titleFontSize,
           lineHeight: titleLineHeight,
           textAlign: "center",
-          marginBottom: isCompactHeight ? 8 : 12,
+          marginBottom: isShortWeb ? 6 : isCompactHeight ? 8 : 12,
           fontFamily: getStringToken("primitive.typography.family.ritual"),
         }}
       >
@@ -100,7 +100,7 @@ export function IdleRitualPattern({
           fontSize: isCompactHeight ? 14 : 15,
           lineHeight: isCompactHeight ? 22 : 24,
           textAlign: "center",
-          marginBottom: showThemes ? 10 : isCompactHeight ? 16 : 24,
+          marginBottom: showThemes ? 10 : isShortWeb ? 8 : isCompactHeight ? 16 : 24,
           fontFamily: getStringToken("primitive.typography.family.ritualBody"),
         }}
       >
@@ -142,7 +142,7 @@ export function IdleRitualPattern({
         </>
       )}
       {onSwitchMode ? (
-        <View style={{ marginTop: 14, alignItems: "center" }}>
+        <View style={{ marginTop: isShortWeb ? 10 : 14, alignItems: "center" }}>
           <Button
             label={
               guest ? "今日の一枚に戻る" : hasDrawnToday ? "もう一枚楽しむ" : "テーマ・お試しみくじ"
