@@ -1,5 +1,5 @@
 import React from "react";
-import { Text, useWindowDimensions, View } from "react-native";
+import { Platform, Text, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Constants from "expo-constants";
 import { router } from "expo-router";
@@ -21,13 +21,24 @@ import { Button } from "../components/design-system/Button";
 import { MuteToggle } from "../components/design-system/MuteToggle";
 import { PageHeader } from "../components/design-system/PageHeader";
 import { getStringToken } from "../design-system";
+import { drawOmikuji } from "../domain";
 
 const SHAKE_THRESHOLD = 1.8;
 
 export default function OmikujiApp() {
   const { t } = useTranslation();
   const { height: viewportHeight } = useWindowDimensions();
-  const { fortune, drawFortune, resetFortune, hasDrawnToday } = useOmikujiLogic();
+  const daily = useOmikujiLogic();
+  const [guest, setGuest] = React.useState(false);
+  const [temporary, setTemporary] = React.useState<ReturnType<typeof drawOmikuji> | null>(null);
+  const drawTemporary = React.useCallback(async () => {
+    const result = drawOmikuji();
+    setTemporary(result);
+    return result;
+  }, []);
+  const clearTemporary = React.useCallback(() => setTemporary(null), []);
+  const fortune = guest ? temporary : daily.fortune;
+  const hasDrawnToday = !guest && daily.hasDrawnToday;
   const osReducedMotion = useReducedMotion();
   const { settings: appSettings } = useAppSettings();
   const reducedMotion = osReducedMotion || appSettings.forceReducedMotion;
@@ -35,8 +46,8 @@ export default function OmikujiApp() {
 
   const { appState, handleShakeStart, handleResultView, handleReset } = useAppStateMachine({
     reducedMotion,
-    drawFortune,
-    resetFortune,
+    drawFortune: guest ? drawTemporary : daily.drawFortune,
+    resetFortune: guest ? clearTemporary : daily.resetFortune,
     playSound,
     hasDrawnToday,
     hasFortune: fortune !== null,
@@ -44,7 +55,7 @@ export default function OmikujiApp() {
 
   const appVariant =
     Constants.expoConfig?.extra?.appVariant ?? (__DEV__ ? "development" : "production");
-  const showDebug = appVariant === "development";
+  const showDebug = __DEV__ && appVariant === "development";
   const isCompactLayout = viewportHeight < COMPACT_HEIGHT_BREAKPOINT;
 
   useShakeDetection({
@@ -56,7 +67,7 @@ export default function OmikujiApp() {
   const header = (
     <PageHeader
       title="新春デジタルおみくじ"
-      subtitle="静かに引き、丁寧に受け取るための一枚"
+      subtitle={guest ? "保存なし・ひとりでも、交代でも" : "初福 2027　令和九年・未年"}
       tone="experience"
       leadingAction={<MuteToggle isMuted={isMuted} onToggle={toggleMute} />}
     />
@@ -93,7 +104,7 @@ export default function OmikujiApp() {
   return (
     <ExperienceScreenTemplate
       topBar={header}
-      bottomLeftAction={appState === "IDLE" ? historyAction : undefined}
+      bottomLeftAction={appState === "IDLE" && !guest ? historyAction : undefined}
       bottomRightAction={appState === "IDLE" ? debugAction : undefined}
       footer={
         appState === "IDLE" && !isCompactLayout ? (
@@ -126,7 +137,12 @@ export default function OmikujiApp() {
         ) : appState === "REVEALING" ? (
           <RevealStickStage reducedMotion={reducedMotion} />
         ) : appState === "RESULT" && fortune ? (
-          <ResultPattern fortune={fortune} onReset={handleReset} reducedMotion={reducedMotion} />
+          <ResultPattern
+            guest={guest}
+            fortune={fortune}
+            onReset={handleReset}
+            reducedMotion={reducedMotion}
+          />
         ) : null
       }
     >
@@ -135,6 +151,15 @@ export default function OmikujiApp() {
           hasDrawnToday={hasDrawnToday}
           onDraw={handleShakeStart}
           onShowResult={handleResultView}
+          guest={guest}
+          onSwitchMode={
+            Platform.OS === "web"
+              ? () => {
+                  clearTemporary();
+                  setGuest(!guest);
+                }
+              : undefined
+          }
         />
       ) : null}
 

@@ -9,9 +9,15 @@ interface ResultPatternProps {
   fortune: OmikujiResult;
   onReset: () => void;
   reducedMotion?: boolean;
+  guest?: boolean;
 }
 
-export function ResultPattern({ fortune, onReset, reducedMotion = false }: ResultPatternProps) {
+export function ResultPattern({
+  fortune,
+  onReset,
+  guest = false,
+  reducedMotion = false,
+}: ResultPatternProps) {
   const { t } = useTranslation();
 
   const { title: fortuneTitle, message: fortuneMessage } = useMemo(
@@ -41,6 +47,7 @@ export function ResultPattern({ fortune, onReset, reducedMotion = false }: Resul
       fortuneMessage={fortuneMessage}
       detailEntries={detailEntries}
       shareText={shareText}
+      guest={guest}
       onReset={onReset}
       reducedMotion={reducedMotion}
     />

@@ -8,7 +8,7 @@
     "loading": "Loading..."
   },
   "home": {
-    "title": "Happy New Year 2026",
+    "title": "Happy New Year 2027",
     "shakeToPlay": "Shake your phone\nto draw your fortune",
     "drawing": "Drawing your fortune...",
     "buttonPlay": "📱 Draw Omikuji",
@@ -17,7 +17,7 @@
   },
   "fortune": {
     "shareTitle": "Share your Omikuji",
-    "shareMessage": "🎍 New Year Omikuji 2026 🎍\n\nMy fortune is… ✨ {{title}} ✨\n“{{description}}”\n\n#Omikuji2026 #NewYear",
+    "shareMessage": "🎍 New Year Omikuji 2027 🎍\n\nMy fortune is… ✨ {{title}} ✨\n“{{description}}”\n\n#Omikuji2027 #NewYear",
     "tie": "Tie",
     "keep": "Keep",
     "toastTie": "Fortune tied to the shrine",

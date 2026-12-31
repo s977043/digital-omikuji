@@ -10,7 +10,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   let bundleIdentifier = "jp.co.digitalomikuji.dev";
 
   if (appVariant === "production") {
-    name = "2026 おみくじ";
+    name = "2027 おみくじ";
     bundleIdentifier = "jp.co.digitalomikuji";
   } else if (appVariant === "preview") {
     name = "おみくじ (Preview)";

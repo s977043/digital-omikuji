@@ -26,6 +26,7 @@ interface PaperResultCardProps {
   shareText: string;
   onReset: () => void;
   reducedMotion?: boolean;
+  guest?: boolean;
 }
 
 export function PaperResultCard({
@@ -35,6 +36,7 @@ export function PaperResultCard({
   detailEntries,
   shareText,
   onReset,
+  guest = false,
   reducedMotion = false,
 }: PaperResultCardProps) {
   const { t } = useTranslation();
@@ -133,7 +135,7 @@ export function PaperResultCard({
                   fontFamily: getStringToken("primitive.typography.family.ritual"),
                 }}
               >
-                新春デジタルおみくじ
+                初福 2027　新春デジタルおみくじ
               </Text>
             </View>
 
@@ -234,8 +236,8 @@ export function PaperResultCard({
                 </View>
                 <View style={{ flex: 1 }}>
                   <Button
-                    label={t("fortune.keep")}
-                    onPress={handleKeep}
+                    label={guest ? "次の人へ" : t("fortune.keep")}
+                    onPress={guest ? onReset : handleKeep}
                     variant="primaryRitual"
                     style={actionButtonStyle}
                   />

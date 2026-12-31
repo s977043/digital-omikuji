@@ -6,11 +6,19 @@ import { COMPACT_HEIGHT_BREAKPOINT } from "../../constants/layout";
 
 interface IdleRitualPatternProps {
   hasDrawnToday: boolean;
+  guest?: boolean;
+  onSwitchMode?: () => void;
   onDraw: () => void;
   onShowResult: () => void;
 }
 
-export function IdleRitualPattern({ hasDrawnToday, onDraw, onShowResult }: IdleRitualPatternProps) {
+export function IdleRitualPattern({
+  hasDrawnToday,
+  onDraw,
+  onShowResult,
+  guest = false,
+  onSwitchMode,
+}: IdleRitualPatternProps) {
   const { height } = useWindowDimensions();
   const isCompactHeight = height < COMPACT_HEIGHT_BREAKPOINT;
   const circleSize = isCompactHeight ? 168 : 220;
@@ -37,10 +45,10 @@ export function IdleRitualPattern({ hasDrawnToday, onDraw, onShowResult }: IdleR
           source={
             hasDrawnToday
               ? require("../../assets/omikuji_confirmed.webp")
-              : require("../../assets/omikuji_cylinder.webp")
+              : require("../../assets/hatsufuku-2027.webp")
           }
           style={{ width: imageSize, height: imageSize, borderRadius: imageSize / 2 }}
-          resizeMode="cover"
+          resizeMode="contain"
         />
       </View>
 
@@ -56,7 +64,9 @@ export function IdleRitualPattern({ hasDrawnToday, onDraw, onShowResult }: IdleR
       >
         {hasDrawnToday
           ? "本日の運勢はすでに授かっています"
-          : "静かに息を整えて\nおみくじを引きましょう"}
+          : guest
+            ? "何度でも、気軽に一枚"
+            : "今日の一枚"}
       </Text>
       <Text
         style={{
@@ -70,7 +80,9 @@ export function IdleRitualPattern({ hasDrawnToday, onDraw, onShowResult }: IdleR
       >
         {hasDrawnToday
           ? "もう一度結果を読み返して、今日の過ごし方を確かめられます"
-          : "シェイクでもタップでも始められます。気持ちが整ったら、そっと始めてください"}
+          : guest
+            ? "この結果は履歴に残りません"
+            : "一日一回、この端末に記録します"}
       </Text>
 
       {hasDrawnToday ? (
@@ -91,30 +103,20 @@ export function IdleRitualPattern({ hasDrawnToday, onDraw, onShowResult }: IdleR
             accessibilityHint="スマートフォンを振るか、このボタンをタップしておみくじを引きます"
             style={{ minWidth: isCompactHeight ? 220 : 240 }}
           />
-          <View
-            style={{
-              marginTop: isCompactHeight ? 12 : 18,
-              borderWidth: 1,
-              borderColor: getStringToken("semantic.border.soft"),
-              borderRadius: 999,
-              paddingHorizontal: isCompactHeight ? 14 : 16,
-              paddingVertical: isCompactHeight ? 6 : 8,
-              backgroundColor: getStringToken("semantic.surface.experience.historyPlaceholder"),
-            }}
-          >
-            <Text
-              style={{
-                color: getStringToken("semantic.text.muted"),
-                fontSize: isCompactHeight ? 11 : 12,
-                letterSpacing: isCompactHeight ? 1.4 : 2,
-                fontWeight: "700",
-              }}
-            >
-              令和八年 丙午 デジタルおみくじ
-            </Text>
-          </View>
         </>
       )}
+      {onSwitchMode ? (
+        <View style={{ marginTop: 12 }}>
+          <Button
+            label={guest ? "今日の一枚に戻る" : "保存せずに引く"}
+            variant="secondaryQuiet"
+            onPress={onSwitchMode}
+            accessibilityHint={
+              guest ? "毎日の記録に戻ります" : "履歴に残さず何度でも引ける画面に切り替えます"
+            }
+          />
+        </View>
+      ) : null}
     </View>
   );
 }

@@ -8,7 +8,7 @@
     "loading": "読み込み中..."
   },
   "home": {
-    "title": "2026年 謹賀新年",
+    "title": "2027年 謹賀新年",
     "shakeToPlay": "スマホを振って\nおみくじを引く",
     "drawing": "運命を抽選中...",
     "buttonPlay": "📱 ボタンでおみくじを引く",
@@ -17,7 +17,7 @@
   },
   "fortune": {
     "shareTitle": "おみくじをシェア",
-    "shareMessage": "🎍 2026年 新春おみくじ 🎍\n\n私の運勢は… ✨ {{title}} ✨\n「{{description}}」\n\n#おみくじ2026 #新春",
+    "shareMessage": "🎍 2027年 新春おみくじ 🎍\n\n私の運勢は… ✨ {{title}} ✨\n「{{description}}」\n\n#おみくじ2027 #新春",
     "tie": "結ぶ",
     "keep": "持ち帰る",
     "toastTie": "運勢を結びました",
