@@ -64,6 +64,13 @@ export default function OmikujiApp() {
       hasFortune: fortune !== null || deity !== null,
     });
 
+  // Leave the stored daily result intact and return to theme selection.
+  const handleNextOmikuji = () => {
+    handleReset();
+    if (!guest) setThemeSelection("random");
+    setGuest(true);
+  };
+
   const appVariant =
     Constants.expoConfig?.extra?.appVariant ?? (__DEV__ ? "development" : "production");
   const showDebug = __DEV__ && appVariant === "development";
@@ -193,13 +200,19 @@ export default function OmikujiApp() {
             onOpen={handleOpen}
           />
         ) : appState === "RESULT" && deity ? (
-          <DeityResultPattern deity={deity} onReset={handleReset} reducedMotion={reducedMotion} />
+          <DeityResultPattern
+            deity={deity}
+            onReset={handleReset}
+            onNext={handleNextOmikuji}
+            reducedMotion={reducedMotion}
+          />
         ) : appState === "RESULT" && fortune ? (
           <ResultPattern
             guest={guest}
             theme={guest && temporary?.kind === "fortune" ? temporary.theme : null}
             fortune={fortune}
             onReset={handleReset}
+            onNext={Platform.OS === "web" ? handleNextOmikuji : undefined}
             reducedMotion={reducedMotion}
           />
         ) : null

@@ -18,6 +18,7 @@ const illustrations: Record<RankThemeId, { source: ImageSourcePropType; label: s
 interface ResultPatternProps {
   fortune: OmikujiResult;
   onReset: () => void;
+  onNext?: () => void;
   reducedMotion?: boolean;
   guest?: boolean;
   theme?: RankThemeId | null;
@@ -26,6 +27,7 @@ interface ResultPatternProps {
 export function ResultPattern({
   fortune,
   onReset,
+  onNext,
   guest = false,
   theme = null,
   reducedMotion = false,
@@ -79,6 +81,7 @@ export function ResultPattern({
       illustrationLabel={guest && theme ? illustrations[theme].label : undefined}
       action={detail?.action}
       onReset={onReset}
+      onNext={onNext}
       reducedMotion={reducedMotion}
     />
   );
