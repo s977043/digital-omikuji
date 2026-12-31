@@ -1,5 +1,5 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { Image, Platform, Text, View } from "react-native";
 import { MotionView } from "../design-system/MotionView";
 import { getStringToken } from "../../design-system";
 
@@ -74,10 +74,24 @@ export function ShakingPattern({ reducedMotion = false }: ShakingPatternProps) {
             rotateZ: reducedMotion ? "-2deg" : ["-10deg", "10deg", "0deg"],
             scale: reducedMotion ? 1 : [0.96, 1.06, 1],
           }}
-          transition={{ type: "timing", duration: 90, loop: true }}
+          transition={{
+            type: "timing",
+            duration: Platform.OS === "web" ? 240 : 90,
+            loop: !reducedMotion,
+            repeatReverse: true,
+          }}
           style={{ alignItems: "center" }}
         >
-          <Text style={{ fontSize: 92 }}>🫨</Text>
+          {Platform.OS === "web" ? (
+            <Image
+              source={require("../../assets/hatsufuku-2027.webp")}
+              style={{ width: 184, height: 184 }}
+              resizeMode="contain"
+              accessible={false}
+            />
+          ) : (
+            <Text style={{ fontSize: 92 }}>🫨</Text>
+          )}
         </MotionView>
       </View>
 
@@ -106,6 +120,11 @@ export function ShakingPattern({ reducedMotion = false }: ShakingPatternProps) {
           念を込めて...
         </Text>
       </MotionView>
+      {Platform.OS === "web" && (
+        <Text style={{ color: "#fff9ea", fontSize: 14, marginTop: 12, textAlign: "center" }}>
+          おみくじを引いています
+        </Text>
+      )}
     </View>
   );
 }

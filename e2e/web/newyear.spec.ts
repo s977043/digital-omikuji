@@ -11,8 +11,10 @@ test("未年の初福：交代すると結果が消え、今日の一枚と履�
 
   await expect(page.getByText(/初福 2027.*未年/)).toBeVisible();
   await button("おみくじを引く").click();
+  await expect(page.getByText("おみくじを引いています")).toBeVisible();
   await expect(button("持ち帰る")).toBeVisible({ timeout: 16000 });
   await button("持ち帰る").click();
+  await expect(page.getByText("今日の一枚を持ち帰ります")).toBeVisible();
   await expect(button("結果をもう一度見る")).toBeVisible();
   const before = await saved();
   expect(before.every(Boolean)).toBe(true);
@@ -78,6 +80,7 @@ test("結んだ後に閉じても今日の結果を確認できる", async ({ pa
   await stick.evaluate(async (el) => {
     await Promise.all(el.getAnimations().map((a) => a.finished));
   });
+  await expect(page.getByRole("status").filter({ hasText: "今年の一枚が出ました" })).toBeVisible();
   await page.waitForTimeout(700);
   await expect(stick).toBeVisible();
   const choice = page.getByRole("button", { name: /^(結ぶ|持ち帰る)$/ });
@@ -111,6 +114,7 @@ test("結んだ後に閉じても今日の結果を確認できる", async ({ pa
   expect(tie[0]).toBe("18px");
   expect(keep).toEqual(tie);
   await tap("結ぶ");
+  await expect(page.getByText("願いを結んでいます")).toBeVisible();
   await expect(page.getByRole("heading", { name: "おみくじを結びました" })).toBeVisible();
   await tap("閉じる");
   await expect(page.getByRole("button", { name: "結果をもう一度見る" })).toBeVisible();

@@ -1,5 +1,5 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { Image, Platform, Text, View } from "react-native";
 import { Easing } from "react-native-reanimated";
 import { MotionView } from "./MotionView";
 import { getComponentTokens, getStringToken } from "../../design-system";
@@ -78,6 +78,14 @@ export function RitualProgressOverlay({
               borderColor: tokens.innerRingColor,
             }}
           />
+          {Platform.OS === "web" && (
+            <Image
+              source={require("../../assets/hatsufuku-2027.webp")}
+              style={{ position: "absolute", width: 128, height: 128 }}
+              resizeMode="contain"
+              accessible={false}
+            />
+          )}
           <MotionView
             from={{ rotate: "0deg" }}
             animate={reducedMotion ? { rotate: "0deg" } : { rotate: "360deg" }}
@@ -121,7 +129,9 @@ export function RitualProgressOverlay({
             fontFamily: getStringToken("primitive.typography.family.ritualBody"),
           }}
         >
-          新しい年の運を静かに選び取っています
+          {Platform.OS === "web"
+            ? "まもなく、おみくじが出てきます"
+            : "新しい年の運を静かに選び取っています"}
         </Text>
       </MotionView>
     </View>

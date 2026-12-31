@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 
 export function RevealStickStage({ reducedMotion = false }: { reducedMotion?: boolean }) {
+  const [revealed, setRevealed] = useState(false);
   return (
     <div
       style={{
@@ -8,6 +9,9 @@ export function RevealStickStage({ reducedMotion = false }: { reducedMotion?: bo
         inset: 0,
         display: "grid",
         placeItems: "center",
+        alignContent: "center",
+        gap: 8,
+        padding: "12px",
         background: "radial-gradient(ellipse at center,#733823e8,#1f0e20f5)",
       }}
     >
@@ -23,7 +27,7 @@ export function RevealStickStage({ reducedMotion = false }: { reducedMotion?: bo
         role="img"
         aria-label="筒からおみくじが出てきます"
         viewBox="0 0 360 490"
-        style={{ width: "min(96%,420px)", height: "min(82vh,560px)" }}
+        style={{ width: "min(96%,420px)", height: "min(69vh,480px)" }}
       >
         <defs>
           <linearGradient id="lacquer">
@@ -65,7 +69,11 @@ export function RevealStickStage({ reducedMotion = false }: { reducedMotion?: bo
           stroke="url(#gilt)"
           strokeWidth="7"
         />
-        <g className={reducedMotion ? "" : "hatsu-rise"} data-testid="fortune-stick">
+        <g
+          className={reducedMotion ? "" : "hatsu-rise"}
+          data-testid="fortune-stick"
+          onAnimationEnd={() => setRevealed(true)}
+        >
           <rect x="147" y="59" width="66" height="203" rx="7" fill="#deb16b" />
           <rect x="147" y="55" width="62" height="203" rx="6" fill="#fff2ce" />
           <rect x="153" y="62" width="50" height="187" rx="3" fill="none" stroke="#ba4520" />
@@ -107,6 +115,19 @@ export function RevealStickStage({ reducedMotion = false }: { reducedMotion?: bo
           福
         </text>
       </svg>
+      <div
+        role="status"
+        aria-live="polite"
+        style={{
+          fontSize: 18,
+          color: "#fff4dc",
+          fontFamily: "ShipporiMincho_700Bold,serif",
+          textAlign: "center",
+          minHeight: 28,
+        }}
+      >
+        {revealed || reducedMotion ? "今年の一枚が出ました" : "おみくじが出てきます"}
+      </div>
     </div>
   );
 }

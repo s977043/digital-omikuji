@@ -229,7 +229,9 @@ export function PaperResultCard({
             >
               <Button
                 label={t("common.share")}
+                disabled={exitAnimation !== null}
                 onPress={handleShare}
+                textStyle={{ color: "#321c0d" }}
                 variant="utilityWarm"
                 style={actionButtonStyle}
               />
@@ -238,6 +240,7 @@ export function PaperResultCard({
                   <Button
                     label={t("fortune.tie")}
                     onPress={handleTie}
+                    disabled={exitAnimation !== null}
                     variant="secondaryQuiet"
                     style={choiceStyle}
                     textStyle={choiceLabel}
@@ -247,6 +250,7 @@ export function PaperResultCard({
                   <Button
                     label={guest ? "次の人へ" : t("fortune.keep")}
                     onPress={guest ? onReset : handleKeep}
+                    disabled={exitAnimation !== null}
                     variant="primaryRitual"
                     style={choiceStyle}
                     textStyle={choiceLabel}
@@ -257,6 +261,30 @@ export function PaperResultCard({
           </SurfaceCard>
         </View>
       </MotionView>
+      {Platform.OS === "web" && exitAnimation && (
+        <View
+          style={{
+            position: "absolute",
+            inset: 0,
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 24,
+          }}
+          accessibilityLiveRegion="polite"
+          accessibilityRole="alert"
+        >
+          <Text
+            style={{
+              color: "#fff4dc",
+              fontSize: 22,
+              fontFamily: getStringToken("primitive.typography.family.ritual"),
+              textAlign: "center",
+            }}
+          >
+            {exitAnimation === "tie" ? "願いを結んでいます" : "今日の一枚を持ち帰ります"}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }
