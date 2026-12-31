@@ -19,6 +19,7 @@ import {
   sharePreparedImage,
   shareTextOnly,
 } from "../../utils/preparedWebShare";
+import { trackAnalytics } from "../../utils/webAnalytics";
 import { executeShare } from "../../utils/shareUtils";
 import { Button } from "./Button";
 import { MotionView } from "./MotionView";
@@ -152,7 +153,13 @@ export function PaperResultCard({
     setShareNotice("");
     try {
       if (isWeb) {
+        if (!prepared) trackAnalytics({ event: "omikuji_share_intent", surface: "result" });
         if (prepared) {
+          trackAnalytics({
+            event: "omikuji_share_action",
+            surface: "result",
+            share_method: "image",
+          });
           // The second tap is a fresh user gesture, no asynchronous render before share().
           const status = await sharePreparedImage(prepared, t("fortune.shareTitle"), shareText);
           if (status === "unavailable")
@@ -201,6 +208,7 @@ export function PaperResultCard({
     }
   };
   const handleTextShare = async () => {
+    trackAnalytics({ event: "omikuji_share_action", surface: "result", share_method: "text" });
     try {
       await shareTextOnly(t("fortune.shareTitle"), shareText);
       if (!navigator.share) setShareNotice("結果の文章とリンクをコピーしました。");
@@ -216,6 +224,7 @@ export function PaperResultCard({
     try {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
       await navigator.clipboard.writeText(shareText);
+      trackAnalytics({ event: "omikuji_share_action", surface: "result", share_method: "copy" });
       setShareNotice("結果の文章とリンクをコピーしました。");
     } catch {
       setShareNotice("下の文章を選択してコピーしてください。");
@@ -560,11 +569,29 @@ export function PaperResultCard({
                 )}
                 {isWeb && prepared && (
                   <View style={{ gap: 8 }}>
-                    <a className="share-download" href={prepared.url} download={prepared.file.name}>
+                    <a
+                      className="share-download"
+                      href={prepared.url}
+                      download={prepared.file.name}
+                      onClick={() =>
+                        trackAnalytics({
+                          event: "omikuji_share_action",
+                          surface: "result",
+                          share_method: "save",
+                        })
+                      }
+                    >
                       画像を保存
                     </a>
                     <a
                       className="share-open"
+                      onClick={() =>
+                        trackAnalytics({
+                          event: "omikuji_share_action",
+                          surface: "result",
+                          share_method: "open_image",
+                        })
+                      }
                       href={prepared.url}
                       target="_blank"
                       rel="noopener noreferrer"

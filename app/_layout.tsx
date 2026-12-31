@@ -2,7 +2,7 @@ import { Platform } from "react-native";
 // Sentry初期化 (エラー監視) - 早期に実行する必要あり
 import { initializeSentry, Sentry } from "../utils/sentry";
 
-import { SplashScreen, Stack } from "expo-router";
+import { SplashScreen, Stack, usePathname } from "expo-router";
 import { useFonts } from "expo-font";
 // バレル import を避け、利用する 2 ウェイトだけサブパス import で取得する。
 // バレル import すると Metro が同パッケージ配下の 500/600/800 等の TTF まで
@@ -10,6 +10,7 @@ import { useFonts } from "expo-font";
 import { ShipporiMincho_400Regular } from "@expo-google-fonts/shippori-mincho/400Regular";
 import { ShipporiMincho_700Bold } from "@expo-google-fonts/shippori-mincho/700Bold";
 import { useEffect } from "react";
+import { trackAnalyticsPage } from "../utils/webAnalytics";
 import { logVersionInfo } from "../utils/VersionInfo";
 import "../global.css";
 import i18n, { deviceLanguage } from "../i18n";
@@ -19,6 +20,10 @@ initializeSentry(); // i18n initialization
 SplashScreen.preventAutoHideAsync();
 
 function RootLayout() {
+  const pathname = usePathname();
+  useEffect(() => {
+    trackAnalyticsPage(pathname);
+  }, [pathname]);
   useEffect(() => {
     if (Platform.OS === "web" && deviceLanguage !== "ja") {
       void i18n.changeLanguage(deviceLanguage);

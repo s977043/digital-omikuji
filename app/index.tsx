@@ -24,6 +24,7 @@ import { PageHeader } from "../components/design-system/PageHeader";
 import { getStringToken } from "../design-system";
 import { drawGuestResult, GuestResult } from "../domain/sevenGods";
 import { DeityResultPattern } from "../components/patterns/DeityResultPattern";
+import { trackAnalytics, trackDrawStart, DrawMethod } from "../utils/webAnalytics";
 import { ThemeSelection } from "../domain/fortuneThemes";
 
 const SHAKE_THRESHOLD = 1.8;
@@ -64,8 +65,45 @@ export default function OmikujiApp() {
       hasFortune: fortune !== null || deity !== null,
     });
 
+  const previousState = React.useRef(appState);
+  const startDraw = React.useCallback(
+    (method: DrawMethod = "tap") => {
+      if (!handleShakeStart()) return;
+      trackDrawStart(method, guest ? themeSelection : "classic", guest ? "theme" : "daily");
+    },
+    [handleShakeStart, guest, themeSelection]
+  );
+  React.useEffect(() => {
+    const previous = previousState.current;
+    if (previous === appState) return;
+    previousState.current = appState;
+    if (appState === "AWAITING_OPEN") trackAnalytics({ event: "omikuji_draw_ready" });
+    if (appState === "OPENING") trackAnalytics({ event: "omikuji_open" });
+    if (appState === "RESULT") {
+      if (previous !== "IDLE")
+        trackAnalytics({
+          event: "omikuji_theme_drawn",
+          theme: guest
+            ? temporary?.kind === "deity"
+              ? "seven"
+              : temporary?.kind === "fortune"
+                ? (temporary.theme ?? "classic")
+                : "classic"
+            : "classic",
+        });
+      trackAnalytics({
+        event: previous === "IDLE" ? "omikuji_result_revisit" : "omikuji_result_view",
+      });
+    }
+  }, [appState, guest, temporary]);
+  const changeTheme = (theme: ThemeSelection) => {
+    setThemeSelection(theme);
+    trackAnalytics({ event: "omikuji_theme_select", theme });
+  };
+
   // Leave the stored daily result intact and return to theme selection.
   const handleNextOmikuji = () => {
+    trackAnalytics({ event: "omikuji_next" });
     handleReset();
     if (!guest) setThemeSelection("random");
     setGuest(true);
@@ -77,10 +115,11 @@ export default function OmikujiApp() {
   const mounted = useHydrated();
   const isCompactLayout = !mounted || viewportHeight < COMPACT_HEIGHT_BREAKPOINT;
 
+  const startSensorDraw = React.useCallback(() => startDraw("shake"), [startDraw]);
   useShakeDetection({
     enabled: appState === "IDLE" && !hasDrawnToday && appSettings.shakeEnabled,
     threshold: SHAKE_THRESHOLD,
-    onShake: handleShakeStart,
+    onShake: startSensorDraw,
   });
 
   const header = (
@@ -233,11 +272,11 @@ export default function OmikujiApp() {
           webShake={Platform.OS === "web" && appSettings.shakeEnabled}
           hasDrawnToday={hasDrawnToday}
           shakeEnabled={appSettings.shakeEnabled}
-          onDraw={handleShakeStart}
+          onDraw={startDraw}
           onShowResult={handleResultView}
           guest={guest}
           themeSelection={Platform.OS === "web" ? themeSelection : undefined}
-          onThemeChange={Platform.OS === "web" ? setThemeSelection : undefined}
+          onThemeChange={Platform.OS === "web" ? changeTheme : undefined}
           onSwitchMode={
             Platform.OS === "web"
               ? () => {

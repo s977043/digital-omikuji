@@ -3,6 +3,7 @@ import { Platform, ToastAndroid } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useTranslation } from "react-i18next";
 import { triggerHaptic } from "../utils/haptics";
+import { trackAnalytics } from "../utils/webAnalytics";
 import { WEB_KEEP_DURATION } from "../constants/ritualTiming";
 
 export const FORTUNE_ANIMATION_TIMING = {
@@ -75,6 +76,7 @@ export function useFortuneInteraction({
       false,
       reducedMotion
     );
+    trackAnalytics({ event: "omikuji_tie" });
     onTie?.();
     setExitAnimation("tie");
 
@@ -96,6 +98,7 @@ export function useFortuneInteraction({
       false,
       reducedMotion
     );
+    trackAnalytics({ event: "omikuji_keep" });
     setExitAnimation("keep");
 
     if (Platform.OS === "android") {

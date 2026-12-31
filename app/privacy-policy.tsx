@@ -58,16 +58,22 @@ export default function PrivacyPolicyScreen() {
       </DocumentSection>
 
       <DocumentSection title="収集しない情報">
-        本アプリは以下の情報を収集しません。個人を特定できる情報、位置情報、カメラやマイクからのデータ、連絡先情報、使用状況の分析データ、広告識別子。
+        本アプリは以下の情報を収集しません。個人を特定できる情報、位置情報、カメラやマイクからのデータ、連絡先情報、広告識別子。任意の利用状況計測を有効にした場合は、下記の範囲の利用状況をGoogleへ送信します。
       </DocumentSection>
 
       <DocumentSection title="外部サービスへのデータ送信">
-        本アプリは、基本的に外部サーバーへのデータ送信を行いません。シェア機能使用時は OS
+        履歴・運勢・センサー値は外部に送信しません。シェア機能使用時は OS
         の標準シェア機能を使用し、シェア先のプライバシーポリシーが適用されます。
       </DocumentSection>
 
+      <DocumentSection title="Web版の任意の利用状況計測">
+        初期設定はオフです。同意はページを閉じる・再読み込みするまで有効です。成人の方が設定画面で同意した場合のみ、Google
+        Tag Manager と Google Analytics 4
+        を利用し、ページ閲覧、抽選方法、選択した種類、開封、結ぶ・持ち帰る、共有操作などをサービス改善のために計測します。GoogleはCookie等の識別子、端末・ブラウザー情報、通信に伴うIPアドレス等を処理する場合があります。おみくじ結果・履歴ID・氏名・連絡先・センサー値は計測イベントに含めません。広告目的の利用は行いません。設定からいつでも停止できます。お子様が利用する端末ではオフのままにしてください。Googleのデータ取り扱いは
+        https://policies.google.com/technologies/partner-sites?hl=ja をご参照ください。
+      </DocumentSection>
       <DocumentSection title="第三者へのデータ提供">
-        本アプリは、収集したデータを第三者に販売、貸与、または提供することはありません。
+        本アプリは個人データを販売・貸与しません。任意の計測では上記の目的でGoogleへ情報を送信します。
       </DocumentSection>
 
       <DocumentSection title="免責事項">

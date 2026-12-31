@@ -16,7 +16,7 @@ interface IdleRitualPatternProps {
   onSwitchMode?: () => void;
   themeSelection?: ThemeSelection;
   onThemeChange?: (theme: ThemeSelection) => void;
-  onDraw: () => void;
+  onDraw: (method?: "tap" | "shake") => void;
   onShowResult: () => void;
 }
 
@@ -133,7 +133,7 @@ export function IdleRitualPattern({
         <>
           <Button
             label={Platform.OS === "web" ? "タップして引く" : "おみくじを引く"}
-            onPress={onDraw}
+            onPress={() => onDraw("tap")}
             variant="primaryRitual"
             accessibilityLabel={Platform.OS === "web" ? "タップして引く" : "おみくじを引く"}
             accessibilityHint={guest ? drawInstruction : firstDrawGuide}

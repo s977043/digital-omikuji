@@ -10,7 +10,7 @@ export function WebShake({
   onDraw,
   compactPair = false,
 }: {
-  onDraw: () => void;
+  onDraw: (method: "tap" | "shake") => void;
   compactPair?: boolean;
 }) {
   const [state, setState] = useState<MotionState>("ready");
@@ -45,7 +45,7 @@ export function WebShake({
   function tapDraw() {
     generation.current += 1;
     transition("ready");
-    onDraw();
+    onDraw("tap");
   }
   async function activate() {
     if (mode.current === "pending") return;
@@ -104,7 +104,7 @@ export function WebShake({
       if (now - first < 100) return;
       fired = true;
       stop();
-      draw.current();
+      draw.current("shake");
     };
     const timeout = setTimeout(() => {
       mode.current = "failed";

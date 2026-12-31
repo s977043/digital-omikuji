@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /history
+Disallow: /settings
+Sitemap: https://digital-omikuji.vercel.app/sitemap.xml

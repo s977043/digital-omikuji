@@ -92,8 +92,8 @@ export function useAppStateMachine({
   // --- Actions ---
 
   const handleShakeStart = useCallback(() => {
-    if (appState !== "IDLE" || hasDrawnToday) return;
-    if (shakeStartedRef.current) return;
+    if (appState !== "IDLE" || hasDrawnToday) return false;
+    if (shakeStartedRef.current) return false;
     shakeStartedRef.current = true;
 
     triggerHaptic(
@@ -104,6 +104,7 @@ export function useAppStateMachine({
 
     dispatch({ type: "START_SHAKE" });
     playSound("shake");
+    return true;
   }, [appState, hasDrawnToday, playSound, reducedMotion]);
 
   const handleOpen = useCallback(() => {

@@ -4,6 +4,7 @@ import { Button } from "./Button";
 import { FukuTreeArt } from "./FukuTreeArt.web";
 import { TREE_VISUAL_LIMIT } from "./fukuTreeArt";
 import { clearTree, FukuTreeSnapshot, readTree } from "../../utils/fukuTreeStorage";
+import { trackAnalytics } from "../../utils/webAnalytics";
 import { prepareTreeShare } from "../../utils/fukuTreeShare";
 import { canShareFile, PreparedWebShare, sharePreparedImage } from "../../utils/preparedWebShare";
 import { navigateBackOrReplace } from "../../utils/navigation";
@@ -46,6 +47,7 @@ export function FukuTreeGallery() {
   );
   async function prepare() {
     if (!tree || pending.current || !artRef.current) return;
+    trackAnalytics({ event: "omikuji_share_intent", surface: "tree" });
     pending.current = true;
     setBusy(true);
     setNotice("");
@@ -70,6 +72,7 @@ export function FukuTreeGallery() {
   }
   async function share() {
     if (!prepared) return;
+    trackAnalytics({ event: "omikuji_share_action", surface: "tree", share_method: "image" });
     const result = await sharePreparedImage(
       prepared,
       "初福2027 福結びの木",
@@ -139,6 +142,13 @@ export function FukuTreeGallery() {
                 <a
                   href={prepared.url}
                   download={prepared.file.name}
+                  onClick={() =>
+                    trackAnalytics({
+                      event: "omikuji_share_action",
+                      surface: "tree",
+                      share_method: "save",
+                    })
+                  }
                   style={{ color: "#fff4dc", padding: 12 }}
                 >
                   画像を保存
@@ -147,6 +157,13 @@ export function FukuTreeGallery() {
                   href={prepared.url}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() =>
+                    trackAnalytics({
+                      event: "omikuji_share_action",
+                      surface: "tree",
+                      share_method: "open_image",
+                    })
+                  }
                   style={{ color: "#fff4dc", padding: 12 }}
                 >
                   画像を開く（長押しで保存）
