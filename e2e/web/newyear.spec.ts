@@ -16,7 +16,7 @@ test("未年の初福：交代すると結果が消え、今日の一枚と履�
   await expect(button("結果をもう一度見る")).toBeVisible();
   const before = await saved();
   expect(before.every(Boolean)).toBe(true);
-  await button("みんなで引くモードへ").click();
+  await button("保存しないモードへ").click();
   await button("音声をオンにする").click();
   await expect(button("音声をオフにする")).toBeVisible();
   await button("音声をオフにする").click();
@@ -48,7 +48,7 @@ test("動きの許可は操作後のみ、単発の衝撃では引かず、2回�
     });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "みんなで引くモードへ" }).click();
+  await page.getByRole("button", { name: "保存しないモードへ" }).click();
   expect(await page.evaluate(() => sessionStorage.getItem("asked"))).toBeNull();
   await page.getByRole("button", { name: "振って引く（軽く2回）" }).click();
   const armed = page.getByRole("button", { name: /軽く2回/ });
@@ -67,4 +67,21 @@ test("動きの許可は操作後のみ、単発の衝撃では引かず、2回�
   await expect(armed).toBeVisible();
   await shake();
   await expect(page.getByRole("button", { name: "次の人へ" })).toBeVisible({ timeout: 16000 });
+});
+
+test("結んだ後に閉じても今日の結果を確認できる", async ({ page }) => {
+  await page.goto("/");
+  const tap = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await tap("おみくじを引く");
+  const stick = page.getByTestId("fortune-stick");
+  await expect(stick).toBeAttached({ timeout: 10000 });
+  await stick.evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((a) => a.finished));
+  });
+  await page.waitForTimeout(700);
+  await expect(stick).toBeVisible();
+  await tap("結ぶ");
+  await expect(page.getByRole("heading", { name: "おみくじを結びました" })).toBeVisible();
+  await tap("閉じる");
+  await expect(page.getByRole("button", { name: "結果をもう一度見る" })).toBeVisible();
 });

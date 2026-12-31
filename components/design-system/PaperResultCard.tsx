@@ -69,7 +69,7 @@ export function PaperResultCard({
     });
 
   if (showTiedComplete) {
-    return <TiedCompleteView onClose={onReset} />;
+    return <TiedCompleteView reducedMotion={reducedMotion} onClose={onReset} />;
   }
 
   return (

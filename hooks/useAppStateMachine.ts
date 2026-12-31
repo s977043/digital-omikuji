@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import * as Haptics from "expo-haptics";
 import { triggerHaptic } from "../utils/haptics";
@@ -32,8 +33,9 @@ function appStateReducer(state: AppState, action: AppAction): AppState {
 }
 
 const SHAKING_DURATION_MS = 1500;
-const DRAWING_DURATION_MS = 3500;
-const REVEALING_DURATION_MS = 2000;
+const DRAWING_DURATION_MS = Platform.OS === "web" ? 1800 : 3500;
+// Web: 250ms pause, 2050ms rise, then 1400ms fully visible.
+const REVEALING_DURATION_MS = Platform.OS === "web" ? 3700 : 2000;
 const REDUCED_DRAWING_DURATION_MS = 600;
 const REDUCED_REVEALING_DURATION_MS = 350;
 const HAPTIC_INTERVAL_MS = 150;

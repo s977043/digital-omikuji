@@ -108,7 +108,7 @@ export function IdleRitualPattern({
       {onSwitchMode ? (
         <View style={{ marginTop: 14, alignItems: "center" }}>
           <Button
-            label={guest ? "今日の一枚に戻る" : "みんなで引くモードへ"}
+            label={guest ? "今日の一枚に戻る" : "保存しないモードへ"}
             style={{ minHeight: 48, minWidth: 192 }}
             variant="secondaryQuiet"
             onPress={onSwitchMode}
@@ -118,7 +118,7 @@ export function IdleRitualPattern({
           />
           {!guest ? (
             <Text style={{ color: "white", marginTop: 6, fontSize: 13 }}>
-              保存なし・今日の一枚を使わず何度でも
+              ひとりでも交代でも・今日の一枚はそのまま
             </Text>
           ) : null}
         </View>
