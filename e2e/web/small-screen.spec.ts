@@ -47,9 +47,14 @@ for (const viewport of [
     expect(saved).not.toBeNull();
     const take = result.getByRole("button", { name: "持ち帰る", exact: true });
     const share = result.getByRole("button", { name: "シェア", exact: true });
+    const next = result.getByRole("button", { name: "別のおみくじを引く", exact: true });
     await take.focus();
     await page.keyboard.press("Tab");
+    await expect(next).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(share).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(next).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await expect(take).toBeFocused();
     await take.scrollIntoViewIfNeeded();
