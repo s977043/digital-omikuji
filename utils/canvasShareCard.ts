@@ -1,3 +1,5 @@
+import { wrapShareText } from "./shareTextWrap";
+
 export interface ShareCardContent {
   title: string;
   message: string;
@@ -53,21 +55,15 @@ export async function renderShareCard(
   ) {
     const font = `${weight} ${size}px ${family}`;
     ctx!.font = font;
-    let line = "";
-    const emit = () => {
+    for (const line of wrapShareText(
+      value,
+      maxWidth,
+      (text) => ctx!.measureText(text).width,
+      align === "center"
+    )) {
       if (line) lines.push({ text: line, x, y, font, color, align });
       y += Math.round(size * 1.48);
-      line = "";
-    };
-    for (const char of Array.from(value)) {
-      if (char === "\n") {
-        emit();
-        continue;
-      }
-      if (line && ctx!.measureText(line + char).width > maxWidth) emit();
-      line += char;
     }
-    if (line) emit();
   }
   if (content.theme) center(content.theme, 30, content.ink);
   center(content.title, content.reading ? 66 : 74, content.ink, serif, 700);
