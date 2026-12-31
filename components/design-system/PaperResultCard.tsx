@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useFortuneInteraction } from "../../hooks/useFortuneInteraction";
+import { FukuTreeSnapshot, tieTree } from "../../utils/fukuTreeStorage";
 import { OmikujiResult } from "../../types/omikuji";
 import {
   canShareFile,
@@ -97,9 +98,14 @@ export function PaperResultCard({
     },
     [prepared]
   );
+  const [treeSnapshot, setTreeSnapshot] = useState<FukuTreeSnapshot | null>(null);
   const { exitAnimation, showTiedComplete, handleTie, handleKeep } = useFortuneInteraction({
     reducedMotion,
     onReset,
+    onTie:
+      Platform.OS === "web"
+        ? () => setTreeSnapshot(tieTree(guest ? null : (fortune?.id ?? null)))
+        : undefined,
   });
 
   const resultTokens = getComponentTokens<{
@@ -226,6 +232,7 @@ export function PaperResultCard({
         reducedMotion={reducedMotion}
         onClose={onReset}
         onNext={isWeb ? onNext : undefined}
+        snapshot={treeSnapshot}
       />
     );
   }
@@ -595,6 +602,11 @@ export function PaperResultCard({
                     }}
                   >
                     {shareText}
+                  </Text>
+                )}
+                {isWeb && guest && (
+                  <Text style={{ color: ink, fontSize: 13, lineHeight: 19 }}>
+                    「結ぶ」と結び目の数だけが端末に残ります。
                   </Text>
                 )}
                 <View style={{ flexDirection: "row", gap: isCompactHeight ? 8 : 10 }}>
