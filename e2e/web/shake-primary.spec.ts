@@ -79,3 +79,19 @@ test("センサー非対応では最初からタップ主導線", async ({ page 
   await expect(page.getByRole("button", { name: "タップして引く", exact: true })).toBeInViewport();
   await expect(page.getByRole("button", { name: /振って引く/ })).toHaveCount(0);
 });
+
+test("短い画面のテーマ選択でも振る・タップが同時に見える", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "maxTouchPoints", { value: 1 });
+    Object.defineProperty(window, "DeviceMotionEvent", {
+      value: { requestPermission: async () => "granted" },
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /保存しないモードへ/ }).click();
+  await page.getByRole("radio", { name: "七福神巡り", exact: true }).click();
+  for (const name of ["振って引く（軽く2回）", "タップして引く"]) {
+    await expect(page.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 1 });
+  }
+});
