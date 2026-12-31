@@ -1,4 +1,4 @@
-const APP_URL = "https://digital-omikuji.vercel.app";
+export const APP_URL = "https://omikuji.the3396.com/";
 const HASHTAGS = ["#初福おみくじ2027", "#令和九年"];
 
 interface ShareTextParams {

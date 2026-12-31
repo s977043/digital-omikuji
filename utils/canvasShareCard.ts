@@ -100,7 +100,7 @@ export async function renderShareCard(
     add(content.action, PAD, 29, BODY, sans, 500, "left", WIDTH - PAD * 2);
   }
   y += 24;
-  center("digital-omikuji.vercel.app", 22, "#5b4b3b", sans, 500);
+  center("omikuji.the3396.com", 22, "#5b4b3b", sans, 500);
   canvas.height = Math.ceil(y + PAD);
   ctx.fillStyle = content.paper;
   ctx.fillRect(0, 0, WIDTH, canvas.height);

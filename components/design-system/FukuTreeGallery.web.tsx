@@ -1,3 +1,4 @@
+import { APP_URL } from "../../domain/buildShareText";
 import React, { useEffect, useRef, useState } from "react";
 import { router } from "expo-router";
 import { Button } from "./Button";
@@ -73,7 +74,7 @@ export function FukuTreeGallery() {
     const result = await sharePreparedImage(
       prepared,
       "初福2027 福結びの木",
-      `結んだ願い ${tree?.count ?? 0}枚`
+      `結んだ願い ${tree?.count ?? 0}枚\nあなたもおみくじを引いてみよう！\n${APP_URL}?utm_source=share&utm_campaign=omikuji2027&utm_content=fukumusubi`
     );
     if (result === "unavailable") setNotice("画像を保存して共有できます。");
     else if (result === "cancelled") setNotice("共有をキャンセルしました。");

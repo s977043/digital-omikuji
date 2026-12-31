@@ -11,7 +11,7 @@ describe("buildShareText", () => {
     expect(text).toContain("#令和九年");
     expect(text).toContain("あなたも占ってみよう👇");
     expect(text).toContain(
-      "https://digital-omikuji.vercel.app?utm_source=share&utm_campaign=omikuji2027"
+      "https://omikuji.the3396.com/?utm_source=share&utm_campaign=omikuji2027"
     );
   });
 
