@@ -1,3 +1,4 @@
+import { trackAnalytics } from "../utils/webAnalytics";
 import { Platform } from "react-native";
 import { WEB_OPEN_DURATION, WEB_RISE_DURATION } from "../constants/ritualTiming";
 import { useCallback, useEffect, useReducer, useRef } from "react";
@@ -95,6 +96,7 @@ export function useAppStateMachine({
     if (appState !== "IDLE" || hasDrawnToday) return;
     if (shakeStartedRef.current) return;
     shakeStartedRef.current = true;
+    trackAnalytics("draw_start");
 
     triggerHaptic(
       { type: "impact", style: Haptics.ImpactFeedbackStyle.Medium },
@@ -151,8 +153,9 @@ export function useAppStateMachine({
 
     let cancelled = false;
     const timer = setTimeout(async () => {
-      await drawFortune();
+      const result = await drawFortune();
       if (cancelled) return;
+      if (result) trackAnalytics("draw_complete");
       dispatch({ type: "START_DRAWING" });
       triggerHaptic(
         { type: "impact", style: Haptics.ImpactFeedbackStyle.Light },
@@ -204,6 +207,7 @@ export function useAppStateMachine({
     if (appState !== "OPENING") return;
     const timer = setTimeout(() => {
       dispatch({ type: "SHOW_RESULT" });
+      trackAnalytics("fortune_open");
       playSound("result");
     }, openingDuration);
     return () => clearTimeout(timer);

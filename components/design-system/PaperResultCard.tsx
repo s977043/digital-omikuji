@@ -1,3 +1,4 @@
+import { trackAnalytics } from "../../utils/webAnalytics";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Image,
@@ -155,6 +156,7 @@ export function PaperResultCard({
         if (prepared) {
           // The second tap is a fresh user gesture, no asynchronous render before share().
           const status = await sharePreparedImage(prepared, t("fortune.shareTitle"), shareText);
+          if (status === "shared") trackAnalytics("share_success");
           if (status === "unavailable")
             setShareNotice("画像を保存するか、画像を開いて長押ししてください。");
           return;
@@ -203,6 +205,7 @@ export function PaperResultCard({
   const handleTextShare = async () => {
     try {
       await shareTextOnly(t("fortune.shareTitle"), shareText);
+      trackAnalytics(typeof navigator.share === "function" ? "share_success" : "share_copy");
       if (!navigator.share) setShareNotice("結果の文章とリンクをコピーしました。");
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
@@ -216,6 +219,7 @@ export function PaperResultCard({
     try {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
       await navigator.clipboard.writeText(shareText);
+      trackAnalytics("share_copy");
       setShareNotice("結果の文章とリンクをコピーしました。");
     } catch {
       setShareNotice("下の文章を選択してコピーしてください。");

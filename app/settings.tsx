@@ -1,4 +1,9 @@
-import React, { useCallback } from "react";
+import {
+  getAnalyticsChoice,
+  isMeasurementAvailable,
+  setAnalyticsChoice,
+} from "../utils/webAnalytics";
+import React, { useCallback, useEffect, useState } from "react";
 import { ScrollView, Switch, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useHydratedTranslation } from "../hooks/useHydratedTranslation";
@@ -14,6 +19,13 @@ import { Button } from "../components/design-system/Button";
 export default function SettingsScreen() {
   const { t } = useHydratedTranslation();
   const { settings, update, hydrated } = useAppSettings();
+
+  const [analyticsAvailable, setAnalyticsAvailable] = useState(false);
+  const [analyticsAllowed, setAnalyticsAllowed] = useState(false);
+  useEffect(() => {
+    setAnalyticsAvailable(isMeasurementAvailable());
+    setAnalyticsAllowed(getAnalyticsChoice() === "granted");
+  }, []);
 
   const handleBack = useCallback(() => {
     navigateBackOrReplace(router);
@@ -49,6 +61,18 @@ export default function SettingsScreen() {
           void update({ forceReducedMotion: next });
         }}
       />
+      {analyticsAvailable && (
+        <SettingRow
+          label="アクセス解析 / Analytics"
+          description="Google Analyticsによる利用状況の計測を許可します。いつでも変更できます。"
+          value={analyticsAllowed}
+          disabled={false}
+          onChange={(next) => {
+            setAnalyticsChoice(next ? "granted" : "denied");
+            setAnalyticsAllowed(getAnalyticsChoice() === "granted");
+          }}
+        />
+      )}
     </ScrollView>
   );
 

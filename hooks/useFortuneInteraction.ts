@@ -1,3 +1,4 @@
+import { trackAnalytics } from "../utils/webAnalytics";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform, ToastAndroid } from "react-native";
 import * as Haptics from "expo-haptics";
@@ -76,6 +77,7 @@ export function useFortuneInteraction({
       reducedMotion
     );
     onTie?.();
+    trackAnalytics("fortune_tie");
     setExitAnimation("tie");
 
     if (Platform.OS === "android") {
@@ -97,6 +99,7 @@ export function useFortuneInteraction({
       reducedMotion
     );
     setExitAnimation("keep");
+    trackAnalytics("fortune_keep");
 
     if (Platform.OS === "android") {
       ToastAndroid.show(t("fortune.toastKeep"), ToastAndroid.SHORT);

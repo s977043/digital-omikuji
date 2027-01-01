@@ -1,3 +1,4 @@
+import AnalyticsConsent from "../components/AnalyticsConsent";
 import { Platform } from "react-native";
 // Sentry初期化 (エラー監視) - 早期に実行する必要あり
 import { initializeSentry, Sentry } from "../utils/sentry";
@@ -42,14 +43,17 @@ function RootLayout() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
-      <Stack.Screen name="index" />
-      <Stack.Screen name="history" options={{ animation: "slide_from_bottom" }} />
-      <Stack.Screen name="settings" options={{ animation: "slide_from_bottom" }} />
-      <Stack.Screen name="fukumusubi" options={{ animation: "slide_from_right" }} />
-      <Stack.Screen name="help" options={{ animation: "slide_from_right" }} />
-      <Stack.Screen name="privacy-policy" options={{ animation: "slide_from_right" }} />
-    </Stack>
+    <>
+      <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="history" options={{ animation: "slide_from_bottom" }} />
+        <Stack.Screen name="settings" options={{ animation: "slide_from_bottom" }} />
+        <Stack.Screen name="fukumusubi" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="help" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="privacy-policy" options={{ animation: "slide_from_right" }} />
+      </Stack>
+      <AnalyticsConsent />
+    </>
   );
 }
 
