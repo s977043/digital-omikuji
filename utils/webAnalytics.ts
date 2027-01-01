@@ -54,6 +54,17 @@ export function allowedLocation(value: string): string {
     if (url.searchParams.get("utm_content") === "fukumusubi")
       clean.searchParams.set("utm_content", "fukumusubi");
   }
+  if (
+    url.searchParams.get("utm_source") === "x" &&
+    url.searchParams.get("utm_medium") === "social" &&
+    url.searchParams.get("utm_campaign") === "omikuji2027"
+  ) {
+    clean.searchParams.set("utm_source", "x");
+    clean.searchParams.set("utm_medium", "social");
+    clean.searchParams.set("utm_campaign", "omikuji2027");
+    const content = url.searchParams.get("utm_content");
+    if (content === "jan02" || content === "jan03") clean.searchParams.set("utm_content", content);
+  }
   return clean.href;
 }
 
@@ -91,6 +102,14 @@ function begin(): boolean {
   if (initialized) return true;
   try {
     (window as unknown as TagWindow)[`ga-disable-${id}`] = false;
+    // Set defaults before initialization: the Google tag can configure its destination on js.
+    tag("set", {
+      send_page_view: false,
+      page_location: allowedLocation(window.location.href),
+      page_referrer: referrerOrigin(),
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
     tag("js", new Date());
     tag("config", id, {
       send_page_view: false,
@@ -147,7 +166,7 @@ export function trackPageView(pathname?: string): void {
     // Expo Router can update its route before the browser history URL changes.
     const browserLocation = new URL(window.location.href);
     const routeLocation =
-      pathname && pathname !== browserLocation.pathname
+      pathname && allowedPaths.has(pathname) && pathname !== browserLocation.pathname
         ? new URL(pathname, browserLocation.origin).href
         : browserLocation.href;
     const location = allowedLocation(routeLocation);

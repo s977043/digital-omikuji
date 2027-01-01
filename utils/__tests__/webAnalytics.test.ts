@@ -1,6 +1,14 @@
 import { allowedLocation, isAllowedMeasurementHost, isMeasurementId } from "../webAnalytics";
 
 describe("Web analytics privacy boundary", () => {
+  it("keeps only approved X campaigns", () => {
+    const link =
+      "https://omikuji.the3396.com/?utm_source=x&utm_medium=social&utm_campaign=omikuji2027";
+    expect(allowedLocation(link + "&utm_content=jan02&email=secret")).toBe(
+      link + "&utm_content=jan02"
+    );
+    expect(allowedLocation(link + "&utm_content=secret")).toBe(link);
+  });
   it("accepts only the two approved HTTPS hosts", () => {
     expect(isAllowedMeasurementHost("https://omikuji.the3396.com/")).toBe(true);
     expect(isAllowedMeasurementHost("https://digital-omikuji.vercel.app/")).toBe(true);
@@ -85,7 +93,7 @@ describe("opt-in tag boundary", () => {
     analytics.trackPageView("/fukumusubi");
     analytics.trackPageView("/fukumusubi");
     const events = target.dataLayer.map((args) => Array.from(args as ArrayLike<unknown>));
-    expect(events.slice(2)).toEqual([
+    expect(events.slice(3)).toEqual([
       [
         "event",
         "page_view",
@@ -115,11 +123,21 @@ describe("opt-in tag boundary", () => {
       "https://www.googletagmanager.com/gtag/js?id=G-D70QXVJNV0"
     );
     const commands = target.dataLayer.map((args) => Array.from(args as ArrayLike<unknown>));
-    expect(commands.map((command) => command[0])).toEqual(["js", "config", "event", "event"]);
+    expect(commands.map((command) => command[0])).toEqual([
+      "set",
+      "js",
+      "config",
+      "event",
+      "event",
+    ]);
+    expect(commands[0][1]).toMatchObject({
+      send_page_view: false,
+      page_location: "https://omikuji.the3396.com/",
+    });
     expect(JSON.stringify(commands)).not.toContain("secret");
     analytics.setAnalyticsChoice("denied");
     analytics.trackAnalytics("fortune_open");
-    expect(target.dataLayer).toHaveLength(4);
+    expect(target.dataLayer).toHaveLength(5);
     expect(reload).toHaveBeenCalledTimes(1);
   });
 });
