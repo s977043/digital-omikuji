@@ -79,6 +79,29 @@ describe("opt-in tag boundary", () => {
     expect(append).not.toHaveBeenCalled();
   });
 
+  it("tracks a router transition even before browser history has updated", () => {
+    const { analytics, target } = setup("https://omikuji.the3396.com/?email=secret", "granted");
+    analytics.trackPageView("/");
+    analytics.trackPageView("/fukumusubi");
+    analytics.trackPageView("/fukumusubi");
+    const events = target.dataLayer.map((args) => Array.from(args as ArrayLike<unknown>));
+    expect(events.slice(2)).toEqual([
+      [
+        "event",
+        "page_view",
+        { page_location: "https://omikuji.the3396.com/", page_referrer: "https://example.com" },
+      ],
+      [
+        "event",
+        "page_view",
+        {
+          page_location: "https://omikuji.the3396.com/fukumusubi",
+          page_referrer: "https://omikuji.the3396.com/",
+        },
+      ],
+    ]);
+  });
+
   it("initializes once, deduplicates page views, and stops on revocation", () => {
     const { analytics, append, reload, target } = setup(
       "https://omikuji.the3396.com/?private=secret",

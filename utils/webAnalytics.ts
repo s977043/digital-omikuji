@@ -62,6 +62,7 @@ export function isMeasurementAvailable(): boolean {
     Platform.OS === "web" &&
     typeof window !== "undefined" &&
     isMeasurementId(id) &&
+    typeof window.location?.href === "string" &&
     isAllowedMeasurementHost(window.location.href)
   );
 }
@@ -135,7 +136,7 @@ export function setAnalyticsChoice(choice: Exclude<AnalyticsChoice, null>): void
   }
 }
 
-export function trackPageView(): void {
+export function trackPageView(pathname?: string): void {
   if (initialized && getAnalyticsChoice() !== "granted" && isMeasurementId(id)) {
     (window as unknown as TagWindow)[`ga-disable-${id}`] = true;
     window.location.reload();
@@ -143,10 +144,17 @@ export function trackPageView(): void {
   }
   if (!begin()) return;
   try {
-    const location = allowedLocation(window.location.href);
+    // Expo Router can update its route before the browser history URL changes.
+    const browserLocation = new URL(window.location.href);
+    const routeLocation =
+      pathname && pathname !== browserLocation.pathname
+        ? new URL(pathname, browserLocation.origin).href
+        : browserLocation.href;
+    const location = allowedLocation(routeLocation);
     if (location === lastLocation) return;
+    const referrer = lastLocation ?? referrerOrigin();
     lastLocation = location;
-    tag("event", "page_view", { page_location: location, page_referrer: referrerOrigin() });
+    tag("event", "page_view", { page_location: location, page_referrer: referrer });
   } catch {
     // Analytics must never interrupt the app.
   }

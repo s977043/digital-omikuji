@@ -18,7 +18,7 @@ export default function AnalyticsConsent() {
     function refresh() {
       setAvailable(isMeasurementAvailable());
       setChoice(getAnalyticsChoice());
-      trackPageView();
+      trackPageView(pathname);
     }
     refresh();
     window.addEventListener(analyticsConsentChange, refresh);
